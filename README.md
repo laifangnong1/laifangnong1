@@ -10,7 +10,7 @@ My research focuses on how transcription factors and chromatin regulation drive 
 
 During my Ph.D., working with colleagues in the Xie lab, we used low-input epigenomic profiling (CUT&RUN, ATAC-seq, Stacc-seq) and embryo manipulation to dissect the roles of key TFs in preimplantation development. We showed that NR5A2 bridges zygotic genome activation to the first lineage segregation, defined how SOX2 dynamically rewires its chromatin interactions to drive pluripotency progression, and demonstrated that TFAP2C and NR5A2 act as bipotency activators that simultaneously prime both ICM and TE programs in totipotent embryos. We also mapped the stepwise establishment of Polycomb (H2Aub/H3K27me3) regulatory landscapes in human early embryos.
 
-As a postdoc, I use FOODIE (FOOtprinting with DeamInasE) to map TF and nucleosome occupancy on individual DNA molecules across eight stages of mouse development, from the zygote to gastrulation. Our current work connects the regulatory sequences supplied by young SINE-B1 elements, the relationship between DNA methylation and NRF1 occupancy, and changes in NR5A2–TFAP2C co-occupancy during the first lineage commitment. We combine these maps with functional perturbations, mutational reporter assays, and sequence-based modeling to understand how regulatory elements acquire stage-specific activity.
+As a postdoc, I use FOODIE (FOOtprinting with DeamInasE) to map TF and nucleosome occupancy on individual DNA molecules across eight stages of mouse development, from the zygote to gastrulation. I investigate how DNA methylation, repeat-derived regulatory sequences, and combinations of TF binding shape developmental gene regulation. We combine single-molecule maps with functional perturbations, mutational reporter assays, and sequence-based modeling to study how regulatory elements acquire stage-specific activity.
 
 **Keywords:** Zygotic genome activation, totipotency & pluripotency, lineage commitment, TF co-occupancy, Polycomb regulation, DNA methylation, transposable elements, single-molecule footprinting
 
@@ -45,17 +45,13 @@ We pursue this question where it is most vivid — the **early mammalian embryo*
   <sub><b>TFAP2C and NR5A2 act as bipotency activators at the 8-cell stage.</b> Adapted from Li, Lai <i>et al.</i>, <i>Nature Structural & Molecular Biology</i> 2024 (Fig. 7).</sub>
 </p>
 
-**How do repetitive sequences contribute to embryonic gene regulation?** In our current FOODIE study, evolutionarily young SINE-B1 elements carry composite motifs with cleavage-stage footprints associated with ZFX, NR5A2, and OBOX. Binding assays support direct ZFX binding to a tested B1 sequence, and mutational reporter assays in 2-cell embryos identify sequence contributions to its enhancer activity. These findings connect repeat-derived regulatory sequences to the transcriptional programs of early embryos.
+My current work extends these questions to individual DNA molecules. We apply **FOODIE** across eight developmental stages, covering zygotic genome activation, the first and second lineage segregations, and gastrulation. This approach lets us examine how TF occupancy relates to DNA methylation, how repeat-derived sequences contribute regulatory sites, and how TF binding combinations change during lineage commitment.
 
-**How does the epigenome shape TF occupancy?** Across embryonic stages, distal NRF1 occupancy tracks local DNA demethylation and remethylation, while hypomethylated promoters retain NRF1 occupancy. Depleting NRF1 reduces accessibility at a subset of regulatory regions and lowers target-gene expression, linking these occupancy patterns to regulatory function.
-
-**How do TF binding combinations change as cells commit to a lineage?** FOODIE distinguishes co-occupancy, independence, and mutual exclusion on individual DNA molecules. Following the same NR5A2–TFAP2C motif pairs across preimplantation development reveals a progressive redistribution toward independent or mutually exclusive states during blastocyst development, with heterogeneous trajectories across loci. These measurements resolve binding relationships that overlapping bulk profiles cannot distinguish.
-
-Together, this ongoing work supports a hierarchical view of embryonic regulation: sequence evolution supplies potential regulatory sites, epigenetic remodeling shapes their availability, and TF binding combinations contribute to their developmental activity. Our Embryo-FOODIE-BPNet models complement the experimental maps by predicting footprint profiles and testing the sequence features associated with occupancy.
+FOODIE combines Tn5 tagging with DddB-mediated cytosine deamination, PCR, and sequencing. Exposed cytosines are converted while protein-bound DNA remains protected, recording TF and nucleosome footprints at near-base resolution. The conversion patterns on individual reads distinguish co-occupancy, independence, and mutual exclusion between nearby TF sites. We pair these measurements with embryo perturbations, mutational reporter assays, and Embryo-FOODIE-BPNet sequence models to investigate the regulatory roles of the observed binding patterns.
 
 <p align="center">
-  <img src="assets/foodie_model.png?v=3" width="900" alt="Embryo FOODIE model linking young SINE-B1 regulatory sequences, methylation-associated NRF1 occupancy, and NR5A2–TFAP2C binding-state changes from the zygote to gastrulation"><br>
-  <sub><b>A hierarchical model of TF occupancy in early mammalian development.</b> Young SINE-B1 elements, epigenetic remodeling, and combinatorial TF occupancy connect regulatory sequence to developmental activity. Adapted from Lai <i>et al.</i>, <i>Hierarchical organization of transcription factor occupancy in early development</i> (manuscript in preparation, Fig. 6).</sub>
+  <img src="assets/foodie_model.png?v=4" width="600" alt="FOODIE developmental sampling from the zygote to gastrulation, followed by Tn5 tagging, DddB deamination, sequencing, and single-molecule TF co-occupancy analysis"><br>
+  <sub><b>Single-molecule footprinting across early mouse embryogenesis.</b> Developmental stages profiled by FOODIE (top, Fig. 1a) and the assay workflow with simulated single-molecule co-occupancy patterns (bottom, Extended Data Fig. 1a). Adapted from Lai <i>et al.</i>, manuscript in preparation.</sub>
 </p>
 
 ##### Approaches
@@ -109,4 +105,3 @@ To answer these questions, we utilize a broad experimental and computational too
 </p>
 
 -->
-
