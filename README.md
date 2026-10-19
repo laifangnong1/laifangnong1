@@ -10,9 +10,9 @@ My research focuses on how transcription factors and chromatin regulation drive 
 
 During my Ph.D., working with colleagues in the Xie lab, we used low-input epigenomic profiling (CUT&RUN, ATAC-seq, Stacc-seq) and embryo manipulation to dissect the roles of key TFs in preimplantation development. We showed that NR5A2 bridges zygotic genome activation to the first lineage segregation, defined how SOX2 dynamically rewires its chromatin interactions to drive pluripotency progression, and demonstrated that TFAP2C and NR5A2 act as bipotency activators that simultaneously prime both ICM and TE programs in totipotent embryos. We also mapped the stepwise establishment of Polycomb (H2Aub/H3K27me3) regulatory landscapes in human early embryos.
 
-As a postdoc, I am applying single-molecule footprinting (FOODIE) to decode TF combinatorial logic across mouse embryogenesis at near base-pair resolution, including cooperativity quantification between TF pairs, identification of novel regulators on repeat elements, and the global switch from synergistic to competitive TF binding at lineage commitment.
+As a postdoc, I use FOODIE (FOOtprinting with DeamInasE) to map TF and nucleosome occupancy on individual DNA molecules across eight stages of mouse development, from the zygote to gastrulation. Our current work connects the regulatory sequences supplied by young SINE-B1 elements, the relationship between DNA methylation and NRF1 occupancy, and changes in NR5A2–TFAP2C co-occupancy during the first lineage commitment. We combine these maps with functional perturbations, mutational reporter assays, and sequence-based modeling to understand how regulatory elements acquire stage-specific activity.
 
-**Keywords:** Zygotic genome activation, totipotency & pluripotency, first lineage segregation, TF cooperativity, Polycomb regulation, cis-regulatory elements, single-molecule footprinting
+**Keywords:** Zygotic genome activation, totipotency & pluripotency, lineage commitment, TF co-occupancy, Polycomb regulation, DNA methylation, transposable elements, single-molecule footprinting
 
 #### Research interests
 
@@ -45,28 +45,30 @@ We pursue this question where it is most vivid — the **early mammalian embryo*
   <sub><b>TFAP2C and NR5A2 act as bipotency activators at the 8-cell stage.</b> Adapted from Li, Lai <i>et al.</i>, <i>Nature Structural & Molecular Biology</i> 2024 (Fig. 7).</sub>
 </p>
 
-**Where do the instructions for the earliest regulation come from?** If the first TFs need binding sites before canonical enhancers are established, what supplies them? We find that transposable elements — especially B1/SINE repeats — provide the platforms that NR5A2 and other early-stage TFs exploit, tying the mobile-element landscape of the embryo to its transcriptional circuitry.
+**How do repetitive sequences contribute to embryonic gene regulation?** In our current FOODIE study, evolutionarily young SINE-B1 elements carry composite motifs with cleavage-stage footprints associated with ZFX, NR5A2, and OBOX. Binding assays support direct ZFX binding to a tested B1 sequence, and mutational reporter assays in 2-cell embryos identify sequence contributions to its enhancer activity. These findings connect repeat-derived regulatory sequences to the transcriptional programs of early embryos.
 
-Together these threads converge on the broader question that now drives our current work: **how is the combinatorial logic of TF binding written into the genome, and how is it read out to build an embryo?**
+**How does the epigenome shape TF occupancy?** Across embryonic stages, distal NRF1 occupancy tracks local DNA demethylation and remethylation, while hypomethylated promoters retain NRF1 occupancy. Depleting NRF1 reduces accessibility at a subset of regulatory regions and lowers target-gene expression, linking these occupancy patterns to regulatory function.
 
-**Can we watch transcription factors act together, one DNA molecule at a time?** We think so — and the full single-molecule story is on its way. **Stay tuned!**
+**How do TF binding combinations change as cells commit to a lineage?** FOODIE distinguishes co-occupancy, independence, and mutual exclusion on individual DNA molecules. Following the same NR5A2–TFAP2C motif pairs across preimplantation development reveals a progressive redistribution toward independent or mutually exclusive states during blastocyst development, with heterogeneous trajectories across loci. These measurements resolve binding relationships that overlapping bulk profiles cannot distinguish.
+
+Together, this ongoing work supports a hierarchical view of embryonic regulation: sequence evolution supplies potential regulatory sites, epigenetic remodeling shapes their availability, and TF binding combinations contribute to their developmental activity. Our Embryo-FOODIE-BPNet models complement the experimental maps by predicting footprint profiles and testing the sequence features associated with occupancy.
 
 <p align="center">
-  <img src="assets/foodie_model.png" width="507" alt="Single-molecule footprinting (FOODIE) of combinatorial TF occupancy in the early mouse embryo"><br>
-  <sub><b>FOODIE resolves combinatorial TF occupancy, cooperativity, and nucleosome positioning at single-molecule, near-base resolution across early embryogenesis.</b> Schematic of the FOODIE approach (Lai <i>et al.</i>, manuscript in preparation for submission).</sub>
+  <img src="assets/foodie_model.png?v=3" width="900" alt="Embryo FOODIE model linking young SINE-B1 regulatory sequences, methylation-associated NRF1 occupancy, and NR5A2–TFAP2C binding-state changes from the zygote to gastrulation"><br>
+  <sub><b>A hierarchical model of TF occupancy in early mammalian development.</b> Young SINE-B1 elements, epigenetic remodeling, and combinatorial TF occupancy connect regulatory sequence to developmental activity. Adapted from Lai <i>et al.</i>, <i>Hierarchical organization of transcription factor occupancy in early development</i> (manuscript in preparation, Fig. 6).</sub>
 </p>
 
 ##### Approaches
 
-To answer these questions, we utilize a broad experimental and computational toolkit: chromatin and transcriptome profiling (**ChIP-seq**, **ATAC-seq**, **RNA-seq**, **CUT&RUN**, **CUT&Tag**); single-molecule and single-cell readouts (**(sc-)FOODIE**, **scRNA-seq**); massively parallel reporter assays (**STARR-seq**); embryo manipulation and mouse genetics (**micro-injection**, **CRISPR** and **base editing**, **knockdown and knockout mouse models**, **dTAG degron cell lines and mice**); imaging (**IF/IHC**); proteomics (**single-cell MS**, **IP-MS**, **pull-down MS**); and sequence-based deep-learning models (e.g., **ChromBPNet**).
+To answer these questions, we utilize a broad experimental and computational toolkit: chromatin and transcriptome profiling (**ChIP-seq**, **ATAC-seq**, **RNA-seq**, **CUT&RUN**, **CUT&Tag**); single-molecule and single-cell readouts (**(sc-)FOODIE**, **scRNA-seq**); massively parallel reporter assays (**STARR-seq**, including mutational libraries in embryos); embryo manipulation and mouse genetics (**micro-injection**, **CRISPR** and **base editing**, **knockdown and knockout mouse models**, **dTAG degron cell lines and mice**); imaging (**IF/IHC**); proteomics (**single-cell MS**, **IP-MS**, **pull-down MS**); and sequence-based deep-learning models (**Embryo-FOODIE-BPNet**, **ChromBPNet**).
 
 #### Selected co-first-author publications
 
-- **Lai F**#, et al., Tang F*, Xie XS*. Single-molecule footprinting decodes the combinatorial TF regulatory landscape of early mammalian embryogenesis. *Manuscript in preparation*.
+- **Lai F**#, et al., Tang F*, Xie XS*. Hierarchical organization of transcription factor occupancy in early development. *Manuscript in preparation*.
 - **Lai F**#, Li L#, Hu X#, Liu B#, Zhu Z, Liu L, Fan Q, Tian H, Xu K, Lu X, Li Q, Kong F, Wang L, Lin Z, Deng H, Li J, Xie W. [NR5A2 connects zygotic genome activation to the first lineage segregation in totipotent embryos.](https://www.nature.com/articles/s41422-023-00887-z) ***Cell Research***, 2023. — *Editor's Selections: top articles from the past 3 years.*
 - Li L#, **Lai F**#, Hu X#, Liu B#, Lu X, Lin Z, Liu L, Xiang Y, Frum T, Halbisen MA, Chen F, Fan Q, Ralston A, Xie W. [Multifaceted SOX2-chromatin interaction underpins pluripotency progression in early embryos.](https://www.science.org/doi/10.1126/science.adi5516) ***Science***, 2023.
 - Li L#, **Lai F**#, Liu L, Lu X, Hu X, Liu B, Lin Z, Fan Q, Kong F, Xu Q, Xie W. [Lineage regulators TFAP2C and NR5A2 function as bipotency activators in totipotent embryos.](https://www.nature.com/articles/s41594-023-01199-x) ***Nature Structural & Molecular Biology***, 2024. — Highlighted in News & Views: [The explosive discovery of TNT in early mouse embryos.](https://www.nature.com/articles/s41594-024-01304-8)
-- Hu X#, Zhang C#, Liu B#, **Lai F**#, et al. Establishing Polycomb regulatory landscapes in human early development. ***Nature Genetics***, accepted.
+- Hu X#, Zhang C#, Liu B#, **Lai F**#, et al. [Establishing Polycomb regulatory landscapes in human early development.](https://www.nature.com/articles/s41588-026-02764-y) ***Nature Genetics***, 2026.
 - Yuan Y#, Hu M#, **Lai F**#, Zheng Y, Zhang Y, Pang Y, Xu M, Xu Y, Zhao X, Xie XS*. Asymmetric protein abundance among blastomeres of pre-implantation mouse embryos. *Under revision*.
 
 \# equal contribution · \* corresponding author(s)
