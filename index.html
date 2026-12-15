@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://gateway.umami.is; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Fangnong Lai studies transcription factors, chromatin and cell fate in early mammalian embryos at Peking University. Research highlights, figures and selected publications.">
+  <meta name="description" content="Fangnong Lai combines single-molecule genomics and deep learning to study transcription factor binding and cell fate in early mammalian embryos at Peking University.">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
   <title>Fangnong Lai · Early embryonic development</title>
   <link rel="canonical" href="https://laifangnong1.github.io/laifangnong1/">
   <link rel="icon" type="image/svg+xml" href="assets/embryo.svg">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script defer src="figures.js"></script>
   <script defer src="visits.js?v=3"></script>
 </head>
 <body id="top">
@@ -26,9 +27,9 @@
   <main>
     <section class="intro" aria-labelledby="title">
       <div>
-        <p class="label">Developmental biology</p>
+        <p class="label">Single-molecule genomics <span>+ deep learning</span></p>
         <h1 id="title">Gene regulation in the <em>early embryo</em></h1>
-        <p class="lead">How do cells with the same genome take on different fates? I study how transcription factors and chromatin guide these choices in mammalian embryos.</p>
+        <p class="lead">How do cells with the same genome take on different fates? I combine single-molecule experiments with AI models to study how transcription factors guide these decisions in mammalian embryos.</p>
         <p class="bio">I’m a postdoctoral researcher in the <a href="https://sunneyxielab.org/sunneyxie">Sunney Xie Lab</a> at BIOPIC, Peking University. I earned my Ph.D. in the <a href="http://www.xielab.org.cn/">Wei Xie Lab</a> at Tsinghua University.</p>
         <div class="links">
           <a class="out" href="https://scholar.google.co.jp/citations?user=sIlXydoAAAAJ">Google Scholar</a>
@@ -39,11 +40,11 @@
     </section>
 
     <section class="section" id="research">
-      <h2>Research</h2>
+      <h2>Current research</h2>
       <div>
-        <h3>Reading transcription factor footprints on individual DNA molecules</h3>
-        <p>From the zygote to gastrulation, we use FOODIE to map where transcription factors and nucleosomes bind DNA across eight stages of mouse development. Reading one molecule at a time lets us ask whether neighboring factors bind together or exclude one another.</p>
-        <p>We combine these maps with perturbation experiments, reporter assays and sequence models to test how DNA methylation and repetitive sequences influence gene activity.</p>
+        <h3>Which transcription factors bind together on the same DNA molecule?</h3>
+        <p>We use <strong>FOODIE</strong> to map transcription factor and nucleosome footprints across eight stages of mouse development, from the zygote to gastrulation. On each DNA molecule, we can see whether neighboring sites are occupied together or separately.</p>
+        <p>We use <strong>Embryo-FOODIE-BPNet</strong>, a deep learning model, to ask which DNA sequence features predict these binding patterns at each stage. We combine these predictions with perturbation experiments and reporter assays to study how DNA methylation and repetitive sequences influence gene activity.</p>
         <details>
           <summary>View the FOODIE workflow</summary>
           <figure>
@@ -61,11 +62,13 @@
           <p class="label">Nature Genetics · 2026</p>
           <h3><a class="out" href="https://www.nature.com/articles/s41588-026-02764-y">Establishing Polycomb regulatory landscapes in human early development</a></h3>
           <p class="authors">Hu X, Zhang C, Liu B, <strong>Lai F</strong> et al.</p>
+          <p>Early human embryos erase much of H3K27me3, a chromatin mark that helps keep developmental genes silent. We found that a second mark, H2Aub, is required to restore H3K27me3 at Polycomb target genes.</p>
         </article>
         <article>
           <p class="label">Nature Structural &amp; Molecular Biology · 2024</p>
           <h3><a class="out" href="https://www.nature.com/articles/s41594-023-01199-x">Lineage regulators TFAP2C and NR5A2 function as bipotency activators in totipotent embryos</a></h3>
           <p class="authors">Li L, <strong>Lai F</strong>, Liu L et al.</p>
+          <p>At the eight-cell stage, TFAP2C and NR5A2 each activate genes for both the inner cell mass and the trophectoderm. This gives mouse embryos a way to keep both developmental paths open before individual cells commit to one.</p>
           <details>
             <summary>View the bipotency model</summary>
             <figure>
@@ -78,6 +81,7 @@
           <p class="label">Science · 2023</p>
           <h3><a class="out" href="https://www.science.org/doi/10.1126/science.adi5516">Multifaceted SOX2-chromatin interaction underpins pluripotency progression in early embryos</a></h3>
           <p class="authors">Li L, <strong>Lai F</strong>, Lu X et al.</p>
+          <p>We tracked how SOX2 changes its role as mouse embryos develop. It first binds enhancers that are already accessible. Later, it opens some enhancers and prepares others for rapid activation at a future stage.</p>
           <details>
             <summary>View the SOX2 binding modes</summary>
             <figure>
@@ -90,6 +94,7 @@
           <p class="label">Cell Research · 2023</p>
           <h3><a class="out" href="https://www.nature.com/articles/s41422-023-00887-z">NR5A2 connects zygotic genome activation to the first lineage segregation in totipotent embryos</a></h3>
           <p class="authors"><strong>Lai F</strong>, Li L, Hu X et al.</p>
+          <p>NR5A2 levels rise as the mouse embryo activates its genome. By the eight-cell stage, NR5A2 helps open regulatory regions and switch on genes that prepare cells for their first lineage decision.</p>
           <details>
             <summary>View the NR5A2 model</summary>
             <figure>
@@ -101,6 +106,16 @@
       </div>
     </section>
   </main>
+
+  <dialog id="figure-viewer" aria-label="Enlarged research figure">
+    <div class="viewer-tools">
+      <button type="button" id="zoom">Actual size</button>
+      <form method="dialog"><button autofocus>Close ×</button></form>
+    </div>
+    <div class="viewer-scroll" tabindex="0" aria-label="Figure">
+      <img alt="">
+    </div>
+  </dialog>
 
   <footer id="privacy">
     <details>
