@@ -1,8 +1,6 @@
 ### Hi, I'm Fangnong Lai
 
-[Research & publications](https://laifangnong1.github.io/laifangnong1/) · [Research page views by country or region](https://librecounter.org/laifangnong1.github.io/show?days=30)
-
-![Profile views](https://komarev.com/ghpvc/?username=laifangnong1&label=Profile%20views&color=0e75b6&style=flat)
+[Research & publications](https://laifangnong1.github.io/laifangnong1/)
 
 Ph.D. from [Wei Xie Lab](http://www.xielab.org.cn/), Tsinghua University. Currently postdoc at [Sunney Xie Lab](https://sunneyxielab.org/sunneyxie) (BIOPIC), Peking University.
 

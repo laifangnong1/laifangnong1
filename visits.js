@@ -9,25 +9,15 @@
     if (document.visibilityState !== 'visible') return;
     document.removeEventListener('visibilitychange', countWhenVisible);
 
-    // No cookies, referrer, query string or fragment goes to either service.
-    const request = {
+    // The site ID accepts views without granting access to the private report.
+    // Send only the canonical path, without cookies, referrer or query strings.
+    fetch('https://gateway.umami.is/api/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
       cache: 'no-store',
-      keepalive: true
-    };
-
-    // Public report. Use a generic label for LibreCounter's device breakdown.
-    const endpoint = new URL('https://librecounter.org/count');
-    endpoint.searchParams.set('url', page.href);
-    endpoint.searchParams.set('userAgent', 'anonymous');
-    fetch(endpoint, { ...request, mode: 'no-cors' }).catch(() => {});
-
-    // Private report. This public site ID can submit views but cannot read them.
-    fetch('https://gateway.umami.is/api/send', {
-      ...request,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
       body: JSON.stringify({
         type: 'event',
         payload: {
