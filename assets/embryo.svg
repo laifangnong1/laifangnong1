@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 440" fill="none">
+  <title>Four-cell embryo, stylized illustration</title>
+  <defs>
+    <radialGradient id="shell" cx=".42" cy=".42" r=".6">
+      <stop stop-color="#fffdf5"/>
+      <stop offset=".80" stop-color="#ebeee0"/>
+      <stop offset=".90" stop-color="#e5ecda"/>
+      <stop offset=".97" stop-color="#c5dcd0"/>
+      <stop offset="1" stop-color="#edf2df"/>
+    </radialGradient>
+    <radialGradient id="cell" cx=".54" cy=".55" r=".58">
+      <stop stop-color="#f6eed0"/>
+      <stop offset=".54" stop-color="#c2dfca"/>
+      <stop offset=".9" stop-color="#68b4a7"/>
+      <stop offset="1" stop-color="#298779"/>
+    </radialGradient>
+    <radialGradient id="core" cx=".34" cy=".36" r=".69">
+      <stop stop-color="#ffdda2"/>
+      <stop offset=".74" stop-color="#eb9e63"/>
+      <stop offset="1" stop-color="#b75a39"/>
+    </radialGradient>
+    <pattern id="stipple" width="21" height="19" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="6" r=".85" fill="#175c50"/>
+      <circle cx="12" cy="15" r="1.4" fill="#fffcde"/>
+      <circle cx="15" cy="4" r="1" fill="#186557"/>
+      <circle cx="6" cy="13" r="1" fill="#287869"/>
+    </pattern>
+    <path id="outline" d="M213 201C208 222 173 217 145 218C106 219 51 215 51 168C51 120 109 60 155 53C198 46 213 83 215 125C216 154 221 177 213 201Z"/>
+    <g id="blastomere">
+      <use href="#outline" fill="url(#cell)" stroke="#286d62" stroke-width="1.3"/>
+      <use href="#outline" fill="url(#stipple)" opacity=".58"/>
+      <path d="M62 157C75 108 118 70 155 64M101 205Q148 214 188 207" stroke="#f7ffed" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+      <g fill="#378f80" opacity=".52">
+        <circle cx="81" cy="155" r="4"/><circle cx="169" cy="84" r="6"/>
+        <circle cx="96" cy="180" r="3"/><circle cx="183" cy="185" r="4"/>
+        <circle cx="189" cy="174" r="2"/><circle cx="166" cy="97" r="2"/>
+      </g>
+    </g>
+    <g id="nucleus">
+      <circle r="30" fill="url(#core)" stroke="#ad6042" stroke-width="1.5"/>
+      <circle r="26" stroke="#fff2c4" stroke-dasharray="1 4"/>
+      <circle cx="-6" cy="-7" r="9" fill="#ac4e2e" opacity=".76"/>
+      <circle cx="8" cy="5" r="5" fill="#b9542c" opacity=".6"/>
+      <circle cx="-13" cy="10" r="2" fill="#fdf6c8"/>
+    </g>
+  </defs>
+  <circle cx="220" cy="220" r="208" stroke="#678f84" stroke-dasharray="1 6" stroke-width="2"/>
+  <circle cx="220" cy="220" r="196" fill="url(#shell)" stroke="#588b80" stroke-width="1.3"/>
+  <circle cx="220" cy="220" r="188" stroke="#fffef2" stroke-width="2"/>
+  <circle cx="220" cy="220" r="179" stroke="#9bb5a8"/>
+  <use href="#blastomere"/>
+  <use href="#blastomere" transform="rotate(90 220 220)"/>
+  <use href="#blastomere" transform="rotate(180 220 220)"/>
+  <use href="#blastomere" transform="rotate(270 220 220)"/>
+  <use href="#nucleus" transform="translate(143 148)"/>
+  <use href="#nucleus" transform="translate(281 136) rotate(46) scale(.94)"/>
+  <use href="#nucleus" transform="translate(148 286) rotate(-58) scale(.97)"/>
+  <use href="#nucleus" transform="translate(300 281) rotate(125)"/>
+</svg>
