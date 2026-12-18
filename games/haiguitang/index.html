@@ -407,6 +407,40 @@ html:not(.motion) button:enabled:active{transform:none}
   #filmSound,#filmSkip{min-height:30px;font-size:12px}
   #filmTime{font-size:11px}
 }
+/* The complete cut is only offered after all three answers are correct. */
+#watchStory{
+  position:relative;isolation:isolate;width:100%;min-height:96px;overflow:hidden;
+  justify-content:flex-start;gap:13px;padding:14px 22px;margin:4px 0 18px;
+  color:#ffefcd;font-weight:600;font-size:18px;text-align:left;border-radius:11px;
+  background-color:#0c2427;background-position:center 46%;background-size:cover;
+}
+#watchStory::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#001416f5,#02191bdd 34%,#0216194f 75%,#07131125);
+}
+#watchStory .icon{
+  width:41px;height:41px;color:#132b28;background:#f0c687;
+  padding:9px;border-radius:50%;stroke:none;
+}
+#watchStory:hover .icon{background:#fff1c6}
+#filmEnding{
+  width:auto;white-space:nowrap;color:var(--gold);font-size:14px;
+  padding:0 8px;min-height:32px;border:1px solid #d8b37263;
+  height:auto;border-radius:6px;margin:0 4px 0 1px;
+}
+#filmEnding:hover{background:#ddc2891f}
+#film.fullStory #filmSkip svg{display:none}
+@media(max-width:560px){
+  #watchStory{gap:10px;padding:12px 15px;min-height:81px;font-size:16px}
+  #watchStory .icon{width:36px;height:36px}
+  #filmEnding{font-size:12px;padding-inline:6px}
+  #film.fullStory #filmSeek{margin-inline:6px 10px}
+}
+@media(max-width:365px){
+  #film.fullStory .filmBar{padding-inline:5px}
+  #film.fullStory .filmBar button:not(#filmEnding){width:31px}
+  #filmEnding{font-size:11px;padding-inline:4px}
+}
 
 .language{
   display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:32px;
@@ -689,13 +723,14 @@ html:lang(en) .tileTitle{font-size:23px;letter-spacing:0}
         <span id="filmIndex"></span><h2 id="filmTitle"></h2>
         <a class="language" lang="en" hreflang="en" href="en/index.html" aria-label="Switch to English">EN</a>
         <button id="filmSound" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#music"/></svg><span>开启音乐</span></button>
-        <button id="filmSkip">跳过短片<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button id="filmSkip"><span>跳过短片</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
       <canvas id="filmCanvas" width="1200" height="600" role="img" aria-label="谜题分镜动画"></canvas>
       <div id="filmCaption" aria-live="polite"></div>
       <div class="filmBar">
         <button id="filmToggle" aria-label="暂停"><svg class="icon" aria-hidden="true"><use href="#filmPause"/></svg></button>
         <button id="filmRewind" aria-label="从头播放" title="从头播放"><svg class="icon" aria-hidden="true"><use href="#filmAgain"/></svg></button>
+        <button id="filmEnding" hidden>直达揭秘</button>
         <input id="filmSeek" type="range" min="0" max="100" step="0.01" value="0" aria-label="短片进度">
         <span id="filmTime"></span>
       </div>
@@ -1989,7 +2024,7 @@ const atmosphere=(()=>{
     if(event.key==='Escape' && !panel.hidden){setPanel(false);settings.focus()}
   });
   document.addEventListener('click',event=>{
-    if(event.isTrusted && event.target.closest('#play button,#list,.catalog .item'))resume();
+    if(event.isTrusted && event.target.closest('#play button,#list,.catalog .item,#watchFilm,#watchStory'))resume();
   },true);
   byId('free').addEventListener('submit',resume);
   setVolume(Number.isFinite(prefs.volume)?prefs.volume:55);
@@ -2025,7 +2060,7 @@ const atmosphere=(()=>{
 })();
 
 // Fog Harbour. Exterior, desk and roof are three distinct points of view.
-// Everything visible here is in the premise, never the hidden object.
+// The opening keeps the hidden object out of sight until the reveal.
 function harborFilms(F){
   const {ctx:g,glow,clamp,ease,rain}=F;
   const {sin,cos,PI}=Math, tau=2*PI;
@@ -2392,7 +2427,187 @@ function harborFilms(F){
       g.restore();
     });
   }
-  function roof(u,t){
+  // In the captain's view the two headlands are almost lost in rain.
+  function beacon(x,y,z,flash){
+    group(x,y,z,0,()=>{
+      path('M-41 218L-24 21H24L41 218Z',h(-40,40,'#30444a','#dcd6ba','#71878a','#324048'));
+      path('M-32 125L-29 79H29L32 125Z',h(-34,32,'#412728','#a54835','#512521'));
+      for(const j of [46,147,184])rect(-5,j,10,17,ink);
+      rect(-37,11,74,10,ink);rect(-31,20,62,3,'#9b8658');
+      rect(-23,-23,46,37,'#101d20');rect(-18,-18,36,27,'#d6924194');
+      line(0,-62,0,-27,ink,3);
+      path('M-34 -22L0 -44L34 -22Z','#392622','#091b20',4);
+      for(let i=-3;i<=3;i++)line(13*i,-2,13*i,18,ink,2);
+      line(-40,-2,40,-2,ink,2);
+      lantern(0,-5,16,flash);
+    });
+  }
+  function ferry(x,y,s,t){
+    group(x,y+5*sin(t*3),s,.026*sin(t*2),()=>{
+      for(let j=0;j<36;j++){
+        const X=228+seed(j)*230+58*((t*.67+seed(j))%1);
+        line(X,1+j*1.15,X+45+seed(j)*51,2+j*1.15,'#a4ceca70',2.6);
+      }
+      path('M-311 -95L-184 -90L-136 -58H296L265 11L-222 11Z',v(-96,15,'#426267','#172e37','#07131c','#9b4938'));
+      path('M-309 -93L-184 -86L-136 -58H295M-279 -65L-249 -31L274 -31',null,'#ebc98a',3);
+      path('M-181 -86L-151 -130H208L251 -58H-136Z',v(-126,-64,'#e7d9b1','#778586','#293938'));
+      rect(-146,-127,341,43,'#0c1822');
+      for(let j=0;j<13;j++){
+        const X=-140+j*26;
+        rect(X,-122,18,31,j%4?'#ffbf62':'#1f4951');
+        if(j%4)glow(X+7,-101,37,gold,.51);
+      }
+      rect(32,-198,62,66,'#7c4135');rect(27,-211,72,17,ink);
+      path('M-137 -132L-162 -188H-22L-1 -132Z',v(-194,-112,'#c7bc92','#334b51'));
+      rect(-166,-193,153,8,ink);
+      for(let j=0;j<4;j++)rect(-145+32*j,-179,25,32,'#ffdf9c');
+      path('M-82 -193V-273M-116 -236H-45M-80 -244L60 -211',null,'#0a181d',5);
+      lantern(-82,-269,5,.88);lantern(204,-129,4,.9);
+      for(let j=0;j<10;j++)oval(-195+j*46,-44,5,5,'#e0bb7e');
+      for(let j=0;j<110;j++){
+        const k=(seed(j*3)+t*.37)%1;
+        const A=-258+612*k,Y=6+seed(259+j)*25-33*Math.exp(-13*k)*sin(k*29);
+        line(A,Y,A+6+seed(j*2)*25,Y-4,'#aecbd583',1+seed(j)*4);
+      }
+    });
+  }
+  function stormBay(t,shine,second){
+    coast(t,true,true);
+    path('M0 318L77 306L131 321L174 333L274 329L348 360L412 393H0Z','#0a1c20');
+    path('M0 387L93 357L130 372L208 351L224 370L255 351L348 388Z','#13282c');
+    beacon(222,199,.63,shine);
+    group(771,120,.48,0,()=>inn(0,t));
+    path('M1200 228L1096 310L1031 318L948 372L905 394H1200Z','#102028');
+    for(let j=0;j<13;j++){
+      const X=851+seed(j)*360,Y=392+seed(77+j)*113;
+      group(X,Y,.42+seed(111+j),-.08,()=>{
+        path('M-52 3L-23 -14L-10 -39L11 -26L18 -12L54 4Z','#07191d');
+        line(-52,6,50+9*sin(3*t+j),3,'#d6f0e387',2.7);
+      });
+    }
+    rect(0,0,1200,600,'#03172143');
+    lantern(222,196,11,shine);
+    if(second)lantern(1093,188,11,shine);
+    for(let j=0;j<85;j++){
+      const A=222+sin(t*1.7+j)*seed(j)*50,Y=393+seed(j+177)*201;
+      g.globalAlpha=.46*shine*seed(18+j);
+      line(A,Y,A+8+seed(j)*29,Y-1,gold,2);
+    }
+    g.globalAlpha=1;
+  }
+  function arrival(u,t){
+    const flash=.15+.85*Math.max(pulse(t,.58,.21),pulse(t,1.3,.21),pulse(t,2.75,.62));
+    stormBay(t,flash,false);
+    ferry(945-547*u,529-.07*547*u,.97-.25*u,t);
+    rain(t,.82);
+  }
+  // Polished face of the new roof sign, then the same view under the coat.
+  function silverSign(t,bright){
+    for(const x of [682,817]){
+      rect(x-10,298,20,184,h(x-10,x+10,'#06131b','#90a4a0','#2f4247','#010c12'));
+      rect(x-29,471,58,13,'#0c1a1e');
+    }
+    group(747,262,1,-.035,()=>{
+      rect(-109,-52,245,130,'#021116');
+      rect(-118,-62,245,130,h(-118,126,'#fbf2d1','#344951','#9ebfc3','#1d3439','#f6e2af'));
+      rect(-112,-57,233,119,v(-57,58,'#718587','#213b46','#9cb7b7','#304651','#182727'));
+      g.save();
+      g.beginPath();g.rect(-111,-56,231,117);g.clip();
+      for(let j=0;j<62;j++)line(-117,-58+2*j,124,-58+2*j,'#c4ddd225',.65);
+      for(let k=0;k<3;k++){
+        const X=-165+k*21+82*Math.sin(t*.66);
+        line(X,67,X+105,-70,'#ffeec527',6+8*k);
+      }
+      path('M-139 34L-81 23L-49 39L17 19L35 23L56 3L123 26V73H-139Z','#17272b91');
+      g.restore();
+      text('悬崖旅馆',1,34,EN?24:31,'#091c25','center');
+      text('悬崖旅馆',0,32,EN?24:31,'#d2d7c8','center');
+      for(const x of [-104,113])for(const y of [-49,54])oval(x,y,3.6,3.6,'#0a1a20');
+      lantern(-12,-23,11,bright);
+    });
+  }
+  function newSign(u,t){
+    const a=.14+.86*Math.max(pulse(t,.88,.21),pulse(t,1.64,.21),pulse(t,3.2,.63));
+    const zoom=1.92+1.15*ease(u);
+    group(600-747*zoom,272-255*zoom,zoom,0,()=>{
+      coast(t,true,true);
+      rect(0,358,1200,12,ink);
+      silverSign(t,a);
+      glow(734,240,124,'#ffc44e',a*.41);
+    });
+    rain(t,.7);
+  }
+  // Looking down into the bay. The steel face bisects the incident and
+  // reflected bearings. Both rays reach the same wheelhouse.
+  function bearings(u,t){
+    rect(0,0,1200,600,v(0,600,'#071f25','#1c4b50','#0a222b'));
+    for(let j=0;j<340;j++){
+      const X=seed(j)*1230-25+11*sin(1.75*t+j),Y=seed(j+80)*615;
+      line(X,Y,X+seed(50+j)*32,Y-2,'#a5b8ab28',1.8);
+    }
+    for(let j=0;j<2;j++)group(j?1200:0,0,1,0,()=>{
+      if(j)g.scale(-1,1);
+      path('M0 0H419L338 56L277 64L245 94L180 102L139 156L152 222L86 271L72 315L0 360Z','#0a2227','#b8c9bb62',5);
+      path('M0 0H364L307 18L263 23L229 62L126 84L89 192L20 275L0 285Z','#374546');
+    });
+    const a=203,b=990,Y=144,X=556,D=471;
+    beacon(a,146,.43,.94);
+    path('M145 144L213 260L100 273L23 239Z','#0e2426');
+    group(983,25,.237,0,()=>inn(0,t));
+    group(b,Y,1,Math.atan2(D-Y,X-b)/2,()=>{
+      rect(-74,-11,148,22,h(-74,74,'#15353d','#e8ede1','#719da1'));
+      line(-74,11,74,11,'#f9e0a5',3);
+    });
+    group(X,D,1,-.71,()=>{
+      path('M0 -88Q-40 -62 -35 86H35Q40 -62 0 -88Z','#14333c','#b5d8ce',4);
+      rect(-27,-22,54,78,'#c6b68e');rect(-21,-14,42,41,'#17252b');
+      for(let i=0;i<3;i++)rect(-18+i*13,-10,10,10,gold);
+      for(const sign of [-1,1])line(34*sign,67,61*sign,129,'#bdd6d177',3);
+    });
+    function ray(x1,y1,x2,y2,start,end,color){
+      const d=cut(u,start,end);if(!d)return;
+      const x=x1+(x2-x1)*d,y=y1+(y2-y1)*d;
+      line(x1,y1,x,y,color+'30',18);line(x1,y1,x,y,color,4);
+      glow(x,y,59,color,.76);oval(x,y,7,7,'#fff5bd');
+    }
+    ray(a,Y,X,D,.045,.34,'#ffdc8a');
+    ray(a,Y,b,Y,.26,.60,'#ffe29f');
+    ray(b,Y,X,D,.6,.9,'#ffb665');
+    lantern(a,Y,11,.9);lantern(b,Y,11,cut(u,.54,.62));
+    rain(t,.37);
+  }
+  function bridge(u,t,clear){
+    const flash=clear?.3+.7*pulse(t,1.9,.69):.022+.97*Math.max(pulse(t,.5,.15),pulse(t,1.15,.15),pulse(t,2.16,.45),pulse(t,3.1,.15),pulse(t,4.74,.42));
+    group(-60*u,-19*u,1+.054*u,0,()=>stormBay(t,flash,!clear));
+    rain(t,.72);
+    rect(0,0,1200,590,'#0d213e2e');
+    for(const x of [40,508,1183]){
+      const d=x<600?-42:42;
+      line(x,0,x+d,500,ink,39);line(x+18,0,x+d+18,500,'#806949',2);
+    }
+    rect(0,0,1200,37,'#041114');
+    group(823,526,1,-.77+1.33*sin(t*2.21),()=>{
+      line(0,0,0,-367,'#0a1719',12);line(-8,-463,-8,-231,'#031015',16);
+    });
+    path('M0 474L418 503L1200 476V600H0Z',v(470,600,'#563d27','#132127','#02080e'),'#050c0e',5);
+    group(285,668,1,clear?-.77*ease(u):0,()=>{
+      oval(0,0,192,192,null,'#070f15',41);
+      oval(0,0,192,192,null,'#835335',23);
+      for(let j=0;j<8;j++)group(0,0,1,j*PI/4,()=>{
+        line(0,0,0,-231,'#291912',28);line(0,-182,0,-229,'#926644',14);
+      });
+    });
+    for(let j=0;j<3;j++){
+      const x=639+107*j;
+      oval(x,560,49,49,'#021418','#6a593a',5);
+      oval(x,560,40,40,'#e5bc79');
+      for(let i=-5;i<=5;i++)line(x+32*sin(.31*i),560-32*cos(.31*i),x+38*sin(.31*i),560-38*cos(.31*i),ink,2);
+      line(x,565,x+27*sin(j+.12*t),541,ink,4);
+      glow(x,552,72,'#ed9f4a',.18);
+    }
+    for(let j=0;j<4;j++)lantern(1018+j*36,538,4,.59+.16*sin(t+j));
+  }
+  function roof(u,t,reveal=false){
     coast(t,true,true);
     rect(0,0,1200,600,'#06121e52');
     // The skyline is barely visible in the squall.
@@ -2403,8 +2618,9 @@ function harborFilms(F){
     const thrown=cut(u,.08,.68), dim=1-cut(u,.425,.575),settle=cut(u,.56,.86);
     const light=Math.max(pulse(u,.22,.13),pulse(u,.58,.11),pulse(u,.88,.09));
     lantern(246,281,9,.31+.69*light);
-    glow(740,244,374,'#ffa845',dim*(.8+.2*light));
-    lantern(740,244,48,dim*(.7+.3*light));
+    if(reveal)silverSign(t,dim*light);
+    glow(740,244,reveal?165:374,'#ffa845',dim*(reveal?.23:.8+.2*light));
+    if(!reveal)lantern(740,244,48,dim*(.7+.3*light));
     for(let i=0;i<100;i++){
       const x=300+seed(i)*900,y=473+seed(853+i)*146;
       line(x,y,x+seed(i+398)*63,y-1,'#59727680',1.7);
@@ -2416,7 +2632,7 @@ function harborFilms(F){
     rain(t,.89);
   }
 
-  return {harbor:[
+  const harbor=[
     {duration:2.8,line:'那晚，我在悬崖旅馆值夜班。',cues:[[.1,'wind']],draw:(u,t)=>exterior(u,t,false)},
     {duration:2.8,line:'天黑前，先拉严所有朝海的窗帘。',cues:[[.65,'cloth'],[1.5,'cloth']],draw:drapes},
     {duration:3.25,line:'红电话一响，就得关掉露台和屋顶的灯。',transition:'dip',cues:[[.26,'paper']],draw:(u,t)=>desk(t/6,t)},
@@ -2426,11 +2642,20 @@ function harborFilms(F){
     {duration:3.45,line:'「还是两盏，连眨眼都一样。」',transition:'dip',draw:twoLights},
     {duration:2.05,line:'我抓起黑雨衣，冲上屋顶。',transition:'cut',cues:[0,.345,.69,1.035,1.38,1.725].map(t=>[t,'step']),draw:stairs},
     {duration:3.7,line:'只用一件雨衣，我就熄了其中一盏。为什么？',transition:'cut',cues:[[.01,'wind'],[.68,'cloth'],[2.2,'cloth']],draw:roof}
-  ]};
+  ];
+  harbor.ending=[
+    {duration:4.1,line:'电话来自进港的渡船。旅馆脚下就是暗礁。',draw:arrival,cues:[[.2,'horn'],[1.9,'wind']]},
+    {duration:3.9,line:'白天装的钢招牌，斜对海湾，亮得像面镜子。',draw:newSign,cues:[[.6,'drip'],[2.2,'drip']]},
+    {duration:4.9,line:'塔灯照到船上，也经招牌反射进了驾驶室。',draw:bearings,cues:[[.38,'wind']]},
+    {duration:5.35,line:'塔灯偶尔漏闪一次。船长看见，两边一起漏了。',draw:(u,t)=>bridge(u,t,false),cues:[[.2,'wind'],[2.95,'wind']]},
+    {duration:3.7,line:'我把雨衣罩在招牌上，挡住了反光。',transition:'cut',draw:(u,t)=>roof(u,t,true),cues:[[.32,'wind'],[.69,'cloth'],[2.21,'cloth']]},
+    {duration:4.05,line:'「只剩一盏了。」渡船循着塔灯驶进了水道。',draw:(u,t)=>bridge(u,t,true),cues:[[.79,'horn'],[3.51,'snap']]}
+  ];
+  return {harbor};
 }
 
 // Night trains, baggage counter and crossing keeper. All views are staged in
-// the same coastal light. Only evidence already on the case card is pictured.
+// the same coastal light. The endings are separate from the opening reels.
 function stationFilms(F){
   const {ctx:g,ease,clamp,glow}=F, tau=2*Math.PI;
   const ink='#071618', brass='#c79350', amber='#ffd17e', red='#eb3e20';
@@ -2843,7 +3068,302 @@ function stationFilms(F){
       });
     });
   }
-  return {
+  // The mail car, revisited. Two clasps have different silhouettes, so the
+  // exchange is legible even on a dim display.
+  function canvasBag(x,y,s,angle,copper){
+    group(x,y,s,angle,()=>{
+      path('M-74 89Q-54 6 0 0Q54 6 74 89',null,'#cfbf98',12);
+      path('M-110 64Q-14 87 110 64L95 128Q150 174 168 390Q0 438 -168 390Q-150 174 -95 128Z',
+        horiz(-154,155,'#374548','#a39f89','#777b6f','#bcb29a','#354342'),ink,5);
+      for(let i=-3;i<4;i++)path('M'+(i*24)+' 83l'+(i*11)+' 163l19 -144Z','#2e403d55');
+      g.setLineDash([6,5]);path('M-133 236L-141 377Q0 411 141 377L133 236',null,'#d4c8a0',3);g.setLineDash([]);
+      type('郵  便',0,279,41,'#263635');line(-78,310,78,310,'#293b38',3);
+      grain(-125,180,249,198,430,'#efe5bb44');
+      box(-110,97,220,37,6,vert(97,134,'#996039','#381c14'),ink,3);
+      if(copper){
+        box(-42,82,84,68,10,metal(-40,40),ink,4);
+        box(-28,96,56,39,4,'#492b1e');
+        line(-45,115,27,115,amber,9);glow(0,112,73,amber,.44);
+      }else{
+        oval(0,114,38,38,'#4f2a1c',ink,3);oval(0,114,32,32,'#805139','#be8154',2);
+        for(const j of [-11,11])oval(j,114,6,6,ink);
+        line(-10,114,10,114,'#dbcaa2',3);
+      }
+    });
+  }
+  function exchange(u,t){
+    desk(u,t);
+    fill(0,0,1200,67,vert(0,67,'#79502d','#2d1917',ink));
+    box(542,3,116,61,6,'#192d2a',brass,3);type('03',600,33,39,amber);
+    path('M600 65V140Q600 172 573 169Q550 164 557 136',null,ink,19);
+    path('M603 65V140Q600 172 573 169',null,brass,5);
+    const out=move(u,.19,.52),pick=move(u,.12,.26)-move(u,.26,.48);
+    const enter=move(u,.49,.79),hook=move(u,.59,.76)-move(u,.78,.87);
+    canvasBag(580-out*838,149+out*142-76*pick,1,-.23*pick,true);
+    canvasBag(1450-870*enter,149+212*(1-enter)-70*hook,1,-.17*hook+.08*Math.sin(t*12)*(1-enter),false);
+  }
+  // Looking down the length of the train from above. The same six cars in
+  // both views are always counted from the white stop post on the left.
+  function roofs(y,t,wet){
+    for(const dy of [-49,49])line(34,y+dy,1170,y+dy,'#708887',6);
+    for(let i=1;i<=6;i++){
+      const x=166+i*154-154,damp=wet&&i!==3&&i!==4;
+      box(x-75,y-71,150,142,11,vert(y-72,y+71,...(damp?['#27454a','#416f78','#122529']:['#4e5144','#a99d7e','#504132'])),ink,4);
+      for(let k=-60;k<=60;k+=120)line(x+k,y-62,x+k,y+62,'#06181867',4);
+      if(damp)for(let j=0;j<56;j++){
+        const a=x-63+126*frac(j*.347),b=y-64+128*frac(j*j*.469+t*.017);
+        oval(a,b,2+j%3,1+j%2,'#b2e8ed8a');
+      }
+      type(''+i,x,y,43,'#fbeacd');
+    }
+    box(42,y-116,22,102,2,'#fcf6e5',ink,4);
+    path('M90 '+(y-84)+'l-32 0 14 -11m-14 11 14 11',null,'#ffce7c',4);
+  }
+  function shelter(x,y){
+    box(x-158,y-91,316,182,5,vert(y-91,y+91,'#152e2d','#63928a','#182e2e'),ink,5);
+    for(let j=-146;j<=146;j+=16)line(x+j,y-81,x+j,y+81,'#bed6be5c',4);
+    for(const k of [-68,68])line(x-157,y+k,x+157,y+k,'#0d2524',6);
+    line(x-153,y,x+153,y,brass,6);
+  }
+  function shower(u,t){
+    fill(0,0,1200,600,vert(0,600,'#152c2d','#394c48','#0a1a1b'));
+    for(let i=0;i<36;i++)line(28+32*i,170,28+32*i,430,'#101f1e',13);
+    const train=move(u,.44,.88);
+    group(75-74*train,300,1.04,0,()=>{
+      roofs(0,t,true);
+      shelter(551,-425*train);
+    });
+    F.rain(t,1-move(u,.21,.4));
+    if(train>.5)for(const x of [496,656])glow(x,300,92,amber,(train-.5)*.56);
+  }
+  function compareRoofs(u,t){
+    fill(0,0,1200,600,vert(0,600,'#0c2427','#244648','#0c1e23'));
+    grain(0,0,1200,600,690,'#b6c9bb22');
+    for(let row=0;row<2;row++){
+      const y=194+row*284,x=396+154*row,q=move(u,row*.39,.4+row*.39);
+      type(row?'南 湾':'北 岬',x,y-119,32,amber);
+      roofs(y,t,false);
+      group(x,y-29*(1-q),1,0,()=>{
+        g.globalAlpha=.17+.26*q;shelter(0,0);g.globalAlpha=1;
+        box(-157,-87,314,174,10,null,row?'#ffd278':'#b9c8c1',3+3*q);
+      });
+      if(q>.3)for(let k=0;k<2;k++)type(''+(2+row+k),x-77+154*k,y,43,row?'#ffe6a5':'#fff4d5');
+    }
+    glow(553,481,222,amber,.22*move(u,.6,.99));
+  }
+  function recovered(u,t){
+    coast(t,.22);
+    for(let i=0;i<3;i++){
+      const x=i*423+177;
+      fill(x,128,23,341,horiz(x,x+24,'#617678','#0c1e1f'));
+    }
+    path('M0 0H1200V101H0Z','#0c1e20');
+    line(0,107,1200,107,brass,5);
+    box(454,22,292,67,8,'#1c393a',brass,3);
+    type('南 湾',600,56,39,'#ffe3ab');
+    beam(279,112,.73,t);
+    fill(0,462,1200,138,vert(462,600,'#75513a','#37291f','#0c1719'));
+    const q=move(u,.03,.47);
+    canvasBag(295+32*q,221-153*q,1.04+.1*q,-.14*q,true);
+    group(1450-611*move(u,.32,.84),321,1,-.16,()=>{
+      box(-215,-144,430,288,11,'#261912',brass,4);
+      box(-194,-126,388,252,6,'#ffdea3');glow(0,0,200,amber,.51);
+      fill(-219,-83,440,166,'#291911');
+      for(let i=0;i<24;i++)for(const y of [-75,62])fill(i*18-214,y,10,11,'#ecbd77');
+      for(let j=-1;j<=1;j++){
+        const x=j*137;
+        fill(x-63,-55,126,110,'#948669');oval(x+27,-27,12,12,'#453028');
+        path('M'+(x-62)+' 12l42 -36 46 49 36 -18v46h-124Z','#e7c993');
+      }
+    });
+  }
+
+  // The claim stubs travel inside the coats. The numbered train tickets
+  // stay in the same two seats throughout the exchange.
+  function stub(x,y,angle){
+    group(x,y,.65,angle,()=>{
+      path('M-112 -59H110V59H-112L-104 38L-115 12L-104 1L-113 -22Z',vert(-58,59,'#f7dbad','#d29f61'),'#60412d',3);
+      type('取 件 凭 条',0,-10,25,'#77442b');line(-82,22,83,22,'#714427',3);
+    });
+  }
+  function coat(x,y,s,a,n,stow){
+    group(x,y,s,a,()=>{
+      path('M-71 15L-181 60L-237 311L-183 334L-138 215L-156 415Q-20 451 159 413L139 216L190 331L239 309L178 60L69 15Z',
+        horiz(-219,220,'#101d22','#4d6969','#142c2d','#334d50','#0e2a2e','#385252','#132324'),ink,5);
+      path('M-155 66L-138 215M140 213L160 62M-130 388Q0 408 140 391M0 137L0 429',null,'#91aca974',3);
+      for(let j=0;j<5;j++)oval(-12,165+j*48,6,6,'#a08558',ink,2);
+      path('M-93 5Q0 -22 92 5L121 50L63 41L87 77L0 143L-88 78L-58 40L-118 46Z','#102025','#79948e',3);
+      box(-43,11,86,55,6,'#e6cc91','#533c24',3);type(''+n,0,39,48,'#402b1f');
+      if(stow!==null)stub(83,149+116*stow,.06-.12*stow);
+      path('M7 208L162 192L153 333L24 350Z',vert(203,348,'#3d5a58','#102328'),'#617677',2);
+      line(7,210,163,194,'#a1b0a6',3);
+    });
+  }
+  function seatTicket(x,y,n,s=1){
+    group(x,y,s,-.075,()=>{
+      box(-112,-51,224,102,4,vert(-51,50,'#e3bd80','#ffdf9b','#c7834f'),'#462a1e',3);
+      box(-105,-44,208,87,3,null,'#814929',2);
+      type('乘  车  票',-32,-14,22,'#63331f');for(let j=0;j<3;j++)line(-84,11+j*8,12,11+j*8,'#8e5435',2);
+      line(29,-47,29,46,'#7e5439',2);
+      type(''+n,67,3,52,'#56361c');
+    });
+  }
+  function rack(u,t,swap){
+    desk(u,t);
+    line(24,67,1176,67,ink,25);line(27,63,1173,63,brass,3);
+    for(const x of [318,882])oval(x,66,14,14,metal(x-14,x+14),ink,3);
+    const q=swap?move(u,.1,.86):0,lift=Math.sin(q*Math.PI);
+    for(const j of [0,1]){
+      const dir=j?-1:1,n=7+2*j;
+      coat(600+dir*(q-.5)*564,68-dir*44*lift,.94-dir*.2*lift,.17*dir*lift,n,swap?1:move(u,.22+j*.26,.55+j*.26));
+    }
+    for(const j of [0,1])seatTicket(318+564*j,524,7+2*j,.91);
+  }
+  function patchedCase(x,y,s,n){
+    suitcase(x,y,s,0);
+    group(x+77*s,y-76*s,s,0,()=>{
+      g.setLineDash([4,3]);
+      if(n===7)oval(0,0,41,41,'#d39d67','#ffdeab',4);
+      else box(-41,-41,82,82,3,'#d39d67','#ffdeab',4);
+      g.setLineDash([]);
+    });
+  }
+  function retrieve(u,t){
+    desk(u,t);
+    for(const j of [0,1]){
+      const x=306+j*588,n=j?7:9;
+      const q=move(u,.01,.31), v=move(u,.29,.74);
+      coat(x,19,.88,0,n,q===1?null:1-q);
+      patchedCase(x,817-247*move(u,.29,.62),.84,n);
+      if(q===1)stub(x+73+87*v,151+172*v,.08-.22*v);
+      glow(x+65,322,155,amber,.45*move(u,.72,.92));
+    }
+  }
+  function ticketProof(u,t){
+    desk(u,t);
+    const zoom=move(u,.46,.96);
+    group(19*zoom,-145*zoom,1+.45*zoom,0,()=>{
+      for(const j of [0,1]){
+        const x=312+(576+146*zoom)*j,n=j?7:9;
+        coat(x,61+96*zoom,.94,-.07,n,null);
+        patchedCase(x+122,537-48*zoom,.81,n);
+        seatTicket(x-82,720-443*move(u,.02,.42),j?9:7,1.02);
+      }
+    });
+  }
+
+  // Trackside window and tail number as seen from the same fixed booth.
+  function crossingCar(x,y,id,turned,tail){
+    group(x,y,1,0,()=>{
+      for(const dx of [-133,133]){
+        oval(dx,119,35,35,ink,'#5a6963',6);
+        oval(dx,119,12,12,'#65726b');
+      }
+      box(-208,-127,416,229,16,vert(-127,109,'#5c7b76','#1a3d3e','#234248','#112627'),ink,6);
+      box(-212,-141,424,29,8,vert(-141,-110,'#56736d','#0d2127'),ink,3);
+      fill(-205,13,410,20,'#98402a');fill(-205,36,410,4,brass);
+      for(const k of [-1,0,1]){
+        const x=k*125,lit=id===7&&!turned&&k===-1;
+        if(turned&&id===7&&k===1){
+          box(x-54,-93,108,93,5,'#406263','#183534',4);
+          for(const a of [-44,44])for(const b of [-84,-10])oval(x+a,b,3,3,'#acb4a4');
+        }else{
+          box(x-54,-93,108,93,7,lit?vert(-91,0,'#f39347','#ffdf88'):vert(-93,1,ink,'#3d5553'),ink,6);
+          line(x-55,-61,x+55,-61,ink,5);
+          if(lit)glow(x,-39,126,amber,.46);
+        }
+      }
+      box(-52,46,104,49,6,ink,brass,2);type(''+id,0,72,44,'#f6d199');
+      if(tail)lamp(tail*184,67,14,red,.95);
+    });
+  }
+  function atGate(u,t,pass){
+    coast(t,.49);fog(t,218,.27);
+    const dir=pass===0?1:-1,turned=pass===2;
+    const x=600+dir*850*(move(u,0,.82)-1);
+    fill(0,380,1200,220,'#071e20');fill(0,381,1200,8,'#687573');
+    fill(x-32,293,64,13,ink);
+    crossingCar(x-219,228,turned?8:7,turned,pass===0?-1:0);
+    crossingCar(x+219,228,turned?7:8,turned,pass===0?0:1);
+    post(1105,440,.94,t);
+    fill(0,414,1200,37,'#c1b695');
+    for(let i=0;i<10;i++)path('M'+i*126+' 414h67l-21 37h-67Z','#94271e');
+    group(600,668-151*move(u,.39,.68),1,-.043,()=>{
+      box(-267,-55,534,125,7,vert(-56,68,'#d6ac74','#ffe3a1','#c49758'),'#5b3a24',3);
+      group(-113,0,1,dir===1?0:Math.PI,()=>path('M-61 0H65L38 -17M65 0L38 17',null,'#2d403c',6));
+      line(4,-48,4,56,'#997047',3);type(pass===1?'8':'7',124,2,60,'#39281d');
+      if(pass!==2){
+        g.beginPath();g.ellipse(124,0,68,43,-.1,0,tau*move(u,.73,.96));
+        g.strokeStyle='#a53824';g.lineWidth=5;g.stroke();
+      }
+    });
+  }
+  function headland(u,t){
+    fill(0,0,1200,600,vert(0,600,'#123237','#265562','#163941'));
+    for(let j=0;j<96;j++){
+      const x=frac(j*.612+t*.027)*1200,y=frac(j*.043)*600;
+      line(x,y,x+j%69,y+3,'#b1d6d52e',2);
+    }
+    path('M-13 -14L403 27L679 33Q1033 -17 1047 292Q1034 592 662 565L408 574L-15 626Z','#254440','#83a89a',5);
+    grain(0,60,893,481,1230,'#dad19c37');
+    for(let i=0;i<34;i++){
+      const x=217+frac(i*.762)*522,y=183+frac(i*i*.223)*209;
+      oval(x,y,16+i%17,18,'#112e2a');oval(x-10,y-6,18,14,'#42665a');
+    }
+    // The front and rear bogies follow the same centerline, 132 units apart.
+    const R=188,X=742,arc=Math.PI*R;
+    // The loop divides beyond the crossing, then merges onto the same line.
+    const branch=[{x:X,y:R,d:0}];
+    for(let j=1;j<=200;j++){
+      const x=X-489*j/200,y=R*(1-ease(j/200)),p=branch[j-1];
+      branch.push({x,y,d:p.d+Math.hypot(x-p.x,y-p.y)});
+    }
+    const fork=branch[200], reach=fork.d+fork.x;
+    function point(d){
+      if(d>=0&&d<=arc)return [X+R*Math.sin(d/R),300-R*Math.cos(d/R)];
+      const s=d<0?-d:d-arc;
+      if(s>=fork.d)return [reach-s,300];
+      let a=0,b=200;
+      while(b-a>1){
+        const m=(a+b)>>1;
+        if(branch[m].d<s)a=m;else b=m;
+      }
+      const p=branch[a],q=branch[b],f=(s-p.d)/(q.d-p.d);
+      return [p.x+f*(q.x-p.x),300+(d<0?-1:1)*(p.y+f*(q.y-p.y))];
+    }
+    function heading(d){
+      const a=point(d-1),b=point(d+1);
+      return Math.atan2(b[1]-a[1],b[0]-a[0]);
+    }
+    for(let d=-reach;d<arc+fork.d;d+=22){
+      const [x,y]=point(d);
+      group(x,y,1,heading(d),()=>fill(-4,-36,8,72,'#493727'));
+    }
+    for(const k of [-1,1]){
+      g.beginPath();
+      for(let d=-reach-9;d<arc+fork.d;d+=5){
+        const [x,y]=point(d),a=heading(d);
+        g.lineTo(x-24*k*Math.sin(a),y+24*k*Math.cos(a));
+      }
+      g.strokeStyle='#97a094';g.lineWidth=6;g.stroke();
+    }
+    const head=-reach+204+u*(arc+2*reach-187);
+    line(...point(head),...point(head-198),ink,13);
+    for(const i of [0,1]){
+      const d=head-i*198,[x,y]=point(d-66),[a,b]=point(d+66);
+      group((x+a)/2,(y+b)/2,.92,Math.atan2(b-y,a-x),()=>{
+        box(-82,-37,164,74,10,vert(-37,37,'#213533','#617675','#112624'),ink,5);
+        for(const dx of [-56,56])line(dx,-32,dx,32,brass,3);
+        group(0,0,1,-Math.atan2(b-y,a-x),()=>type(i?'7':'8',0,0,39,'#ffdfa3'));
+        if(i){
+          fill(-57,29,48,9,'#ffce72');glow(-35,41,93,amber,.77);
+          lamp(-81,0,8,red,.83);
+        }else lamp(82,0,7,amber,.44);
+      });
+    }
+    fog(t,475,.08);
+  }
+  const reels={
     platform:[
       {duration:3.5,line:'夜班邮车捎着我的底片，驶进了终点站。',draw:mailTrain,cues:[[.13,'train']]},
       {duration:3.1,line:'灰布袋还在原来的钩子上晃。',draw:greyBag,cues:[[.42,'cloth']]},
@@ -2863,6 +3383,25 @@ function stationFilms(F){
       {duration:3.3,line:'簿上两行尾号相同，怎么只有第一行带圈？',draw:ledger,cues:[[.29,'paper'],[2.71,'snap']]}
     ]
   };
+  reels.platform.ending=[
+    {duration:4.2,line:'三号厢的铜扣袋被摘下，原钩挂回木扣空袋。',draw:exchange,transition:'dip',cues:[[.67,'snap'],[1.12,'cloth'],[2.5,'cloth'],[3.43,'snap']]},
+    {duration:3.8,line:'雨只在停车时下。只有三、四号车顶是干的。',draw:shower,cues:[[.2,'wind'],[1.72,'train']]},
+    {duration:4.3,line:'北岬遮住二、三号。遮住三、四号的，是南湾。',draw:compareRoofs,transition:'cut',cues:[[1.48,'snap'],[3.13,'snap']]},
+    {duration:4.1,line:'三号靠近车头。我要找的铜扣袋就在雨棚的这一头。',draw:recovered,cues:[[.5,'cloth'],[1.81,'paper']]}
+  ];
+  reels.parcel.ending=[
+    {duration:3.9,line:'雨衣后领写着座号。两人把签尾各自收进内袋。',draw:(u,t)=>rack(u,t,false),transition:'dip',cues:[[.91,'paper'],[2.05,'paper']]},
+    {duration:3.7,line:'两件雨衣穿反了，贴身的车票却还在原主身上。',draw:(u,t)=>rack(u,t,true),transition:'cut',cues:[[.39,'cloth'],[1.72,'cloth']]},
+    {duration:3.9,line:'他们递上了对方的签尾。撕口合得上，箱子却领反了。',draw:retrieve,cues:[[.3,'paper'],[1.89,'snap'],[2.42,'snap']]},
+    {duration:4.3,line:'七座的车票，九号的后领，手里正是九座的方补丁箱。',draw:ticketProof,cues:[[.36,'paper']]}
+  ];
+  reels.crossing.ending=[
+    {duration:3.8,line:'去时八号在前。七号亮窗朝着我，我给尾号七画圈。',draw:(u,t)=>atGate(u,t,0),transition:'dip',cues:[[.12,'train'],[2.79,'paper']]},
+    {duration:4.2,line:'如果原路倒退，亮窗还朝我，车尾却该是八号。',draw:(u,t)=>atGate(u,t,1),cues:[[.1,'train'],[3.14,'paper']]},
+    {duration:4.6,line:'可尾号还是七。列车绕过海岬，八号始终领头。',draw:headland,transition:'dip',cues:[[.2,'horn'],[1.91,'train']]},
+    {duration:4.1,line:'七号转了半圈。灯还亮着，朝我的却是铁皮。',draw:(u,t)=>atGate(u,t,2),cues:[[.25,'train'],[2.49,'paper']]}
+  ];
+  return reels;
 }
 
 // Four vignettes for the repertory theatre. Coordinates are in the player's
@@ -3162,12 +3701,17 @@ function theatreFilms(F) {
 
   // Tickets are split along the same ragged line. The audience is not
   // shown which of the windblown halves went with which dated receipt.
-  function stub(left,n=28,turned=false){
+  function stub(left,n=28,turned=false,profile=0){
     const edge=left?-1:1,x0=left?-317:0;
     g.save();
     if(turned){g.translate(317,0);g.scale(-1,1)}
     g.beginPath();g.moveTo(317*edge,-113);g.lineTo(317*edge,113);
-    for(let i=22;i>=0;i--)g.lineTo(10*seed(3*i+(turned?2:0))-5,226*i/22-113);
+    for(let i=22;i>=0;i--){
+      // A half that fell upside down will turn end for end on the desk.
+      const j=turned?22-i:i;
+      const edgeX=profile?22*(seed(j*3+profile)-.5):10*seed(3*i+(turned?2:0))-5;
+      g.lineTo(edgeX,226*i/22-113);
+    }
     g.closePath();g.fillStyle=fall(-113,226,'#bf955c','#f0d298','#cdae74');g.fill();
     g.save();g.clip();
     g.shadowColor="transparent";g.shadowBlur=0;g.shadowOffsetY=0;
@@ -3345,6 +3889,349 @@ function theatreFilms(F) {
         shape('M-11 183L0 218L11 183Z','#e0b379');shape('M-3 207L0 218L3 207Z','#151b19');
         box(-11,-220,22,18,gilt);
       });
+    }}
+  ];
+
+  // A side view identifies the two patched seams. The overhead view then
+  // follows one ray through the drops to the screen, with the audience below.
+  function leak(x,y,scale,color){
+    group(x,y,0,scale,()=>{
+      shape('M0 -27Q-22 5 -9 13Q0 21 9 13Q22 5 0 -27Z',color);
+      rule(-7,2,-5,8,'#fff5d0a8',2);
+    });
+  }
+  function backstage(t,place){
+    box(0,0,1200,600,'#0a1618');
+    for(let j=0;j<8;j++)panel(160*j,42,155,486);
+    box(0,496,1200,120,fall(496,106,'#765233','#20322d','#0c1b1b'));
+    for(let j=0;j<5;j++)rule(0,497+j*j*6,1200,497+j*j*6,'#071414a4',3);
+    box(0,0,1200,60,fall(0,60,'#060f13','#543525','#080f0e'));
+    for(const x of [422,896]){
+      box(x-57,19,114,48,'#9a7450');box(x-49,24,98,38,'#4c5148');
+      rule(x,23,x,67,'#151916',6);
+      for(const k of [-40,40])oval(x+k,43,5,5,'#b9995e');
+    }
+    box(980,37,31,483,across(980,31,'#8b795c','#fff4d2','#887b64'));
+    box(976,36,40,18,'#5c4530');box(976,509,40,18,'#473e2e');
+    for(let i=0;i<4;i++)rule(262,322,191+42*i,524,'#151c1b',10);
+    box(254,204,16,154,'#806134');oval(261,317,16,16,'#1b1914');
+    box(151,199,149,123,fall(199,123,'#b3874e','#332c22','#131d1d'));
+    for(let j=0;j<5;j++)box(175,221+j*15,50,6,'#101d1b');
+    oval(300,260,31,82,'#1d2220');oval(306,260,21,69,'#ffdd98');
+    shape('M310 226L980 66V490L310 294Z',across(310,670,'#ffe69b9c','#f9df776e','#ffefa14f'));
+    glow(309,259,225,'#ffb94b',.85);glow(969,279,283,'#ffcd73',.38);
+    dust(t,340,170,611,195);
+    if(place!==null){
+      group(673-251*place,427-27*Math.sin(Math.PI*place),-.12*Math.sin(Math.PI*place),.57,()=>{
+        oval(0,198,148,28,'#0510149e');
+        shape('M-141 0L-104 198Q0 222 104 198L141 0Z',across(-141,282,'#223436','#7d998b','#203432','#60766b'),'#202325',7);
+        for(const y of [45,157])rule(-136+.2*y,y,136-.2*y,y,'#c3b67a',4);
+        oval(0,0,145,26,'#e4c37b');oval(0,0,137,19,'#0b2629');
+        shape('M-125 45Q0 213 125 45',null,'#ab8f61',6);
+      });
+    }
+    const caught=place!==null&&place>.84;
+    for(let j=0;j<3;j++){
+      const a=fract(.51*t+j/3), y=67+a*a*457;
+      if(!caught||y<428)leak(422,y,.46+.26*a,'#9bdbdc');
+      const r=F.clamp((a-(caught?.885:.85))/.115);
+      if(r>0&&(!caught||place>.98)){
+        g.save();g.globalAlpha=1-r;
+        for(const d of [-1,1])oval(422+d*36*r,(caught?426:521)-21*Math.sin(r*Math.PI),3,4,'#e8f4e2');
+        g.restore();
+      }
+    }
+    glow(422,82,43,'#d6fffa',.35+.2*Math.sin(6*t));
+  }
+  cinema.ending=[
+    {duration:3.65,transition:'dip',line:'我挡住放映孔，码头消失了，水滴的影子还在。',cues:[[.65,'snap'],[1.56,'drip'],[2.83,'drip']],draw(u,t){
+      showRain(t,true);
+      const cover=beat(u,.15,.32);
+      g.save();g.beginPath();g.rect(163,65,874*cover,440);g.clip();
+      box(163,65,874,440,fall(65,440,'#162e30','#5a6557','#142d32'));
+      glow(902,260,381,'#ffcc73',.83);
+      for(let i=0;i<3;i++)leak(917,35+546*fract(t*.53+i/3)**2,1.1,'#162421');
+      g.restore();drape(1,t);
+    }},
+    {duration:3.75,transition:'cut',line:'灯和幕之间有两道补缝。水滴挡住了灯光。',cues:[[.53,'drip'],[1.87,'drip'],[3.18,'drip']],draw(u,t){
+      group(-28*u,-13*u,0,1+.045*u,()=>backstage(t,null));
+    }},
+    {duration:4.7,line:'灯左移一掌，影子向右跑了小半幅幕。水滴离灯很近。',cues:[[1.09,'step'],[2.66,'drip']],draw(u,t){
+      wood();box(0,0,1200,600,'#071c21a4');
+      const f=beat(u,.21,.69),x=555-86*f,drop=532,shadow=x+(drop-x)*(474-99)/(171-99);
+      shape('M'+x+' 99L1041 473H159Z',fall(100,377,'#ffcb61a1','#ffcd7262','#f7cb7557'));
+      box(156,470,888,20,fall(470,20,'#d3a450','#fff0cc','#9f7d58'));seats();
+      for(const xx of [555,x]){
+        g.save();g.globalAlpha=xx===x?1:.24;
+        group(xx,99,0,1,()=>{
+          box(-46,-74,92,69,across(-48,98,'#6a4628','#d89d58','#42321d'));
+          for(let i=-2;i<3;i++)box(i*14-2,-68,6,37,'#162729');
+          oval(0,-4,50,14,'#141b18');oval(0,0,39,8,'#fff1ba');
+        });g.restore();
+      }
+      glow(x,104,150,'#ffc057',.88);
+      shape('M'+(drop-5)+' 171L'+(shadow-28)+' 478h56L'+(drop+5)+' 171Z','#1822249c');
+      rule(x,101,drop,171,ivory,4);
+      for(const d of [-1,1])rule(drop+d*5,171,shadow+d*27,473,gilt,2);
+      oval(drop,171,12,12,'#9bdddf');glow(drop,171,41,'#dcfffd',.66);
+      oval(shadow,479,29,9,'#0d2027');
+      if(f>.03){
+        rule(435,441,shadow,441,ivory,3);
+        if(f>.13)shape('M'+shadow+' 441l-21 -11v22Z',ivory);
+        oval(435,480,25,8,'#302d2675');
+      }
+      dust(t,419,240,377,176);
+    }},
+    {duration:3.85,transition:'cut',line:'我把桶放在靠灯的那道缝下。第一滴水正好落进桶里。',cues:[[.28,'step'],[1.33,'snap'],[1.74,'drip'],[2.39,'drip'],[3.04,'drip']],draw(u,t){
+      const z=1+.66*beat(u,.1,.93);
+      group(422*(1-z),375*(1-z),0,z,()=>backstage(t,beat(u,.06,.39)));
+    }}
+  ];
+  // The front of the stage is at the bottom of this overhead shot.
+  // A fixed chalk tip touches successive points of the moving deck.
+  function revolve(turn,progress,t){
+    box(-450,-350,2100,1400,fall(-130,890,'#051516','#1d3331','#081116'));
+    for(let i=0;i<10;i++)panel(136*i-79,-26,133,621);
+    for(const x of [234,966]){
+      oval(x,273,29,29,'#6b4926');oval(x,273,18,18,ivory);
+      glow(x,273,171,'#f3ad52',.65);
+    }
+    const angle=turn*Math.PI, r=227;
+    group(600,269,0,1,()=>{
+      oval(0,0,256,256,'#060e11');oval(0,0,250,250,'#7c532e');oval(0,0,246,246,'#131516');
+      group(0,0,-angle,1,()=>{
+        g.save();g.beginPath();g.arc(0,0,238,0,tau);g.clip();
+        box(-238,-238,476,476,grad(-200,-200,180,241,'#2d1f19','#995834','#402720'));
+        for(let j=-9;j<=9;j++){
+          rule(-242,28*j,242,28*j,'#311a178e',2);
+          rule(-242,28*j+2,242,28*j+2,'#ffca7e36',1);
+          for(let i=0;i<13;i++){
+            const x=seed(i*41+j)*501-249,y=28*j+25*seed(i-16*j);
+            rule(x,y,x+seed(j*9+i)*68+5,y+1,'#30150d45');
+          }
+        }
+        g.restore();
+        for(let i=0;i<24;i++)group(0,0,i*tau/24,1,()=>oval(0,234,2,2,'#dec082'));
+        // The painted wall, the door, the red seal and the chair are bolted to one deck.
+        box(-237,-12,474,31,'#1c120d9b');
+        box(-237,-14,474,24,'#071917');
+        for(let i=0;i<9;i++)box(-232+i*52,-12,50,18,'#385553');
+        box(-71,-12,142,24,'#122b2d');box(-66,-10,132,17,'#417878');
+        oval(-68,-3,10,10,'#331919');oval(-68,-3,7,7,gilt);
+        box(-27,8,54,11,'#e7c891');
+        group(68,0,0,.19,()=>seal(0,0,1));
+        oval(0,68,66,62,'#190e0c77');
+        box(-46,17,92,93,'#412011');box(-44,19,88,88,'#e7934b');
+        box(-40,22,80,81,fall(20,80,'#551017','#ba2419','#7d1117'));
+        for(const x of [-42,42]){
+          box(x-5,23,10,65,'#9a5926');oval(x,86,7,7,gilt);
+          for(const y of [18,108])oval(x,y,3,3,ivory);
+        }
+        for(const x of [-18,0,18])for(const y of [47,65,83])oval(x,y,3,3,'#7a1711');
+        box(-53,16,106,13,'#83130f');rule(-50,17,50,17,'#e7734b',3);
+        // The patch stays against the red backrest, even during the turn.
+        if(progress<.6)glow(-68,-4,42,'#ffbb60',.4+.3*Math.cos(5*t));
+      });
+      g.lineCap='round';
+      if(angle>.001){
+        g.beginPath();g.arc(0,0,r,Math.PI/2-angle,Math.PI/2);
+        g.lineWidth=6;g.strokeStyle='#fff6df';g.stroke();
+        for(let j=0;j<160;j++){
+          const a=angle*seed(9+j),rad=r+10*(seed(j)-.5);
+          oval(rad*Math.sin(a),rad*Math.cos(a),1.1,1.1,'#fffde2aa');
+        }
+      }
+      const x=r*Math.sin(angle), y=r*Math.cos(angle);
+      oval(x,y,5,5,'#fffdf5');glow(x,y,26,'#ffd576',.73+.23*Math.sin(t*6));
+      if(progress>.57){
+        g.save();g.globalAlpha=beat(progress,.57,.93);
+        g.beginPath();g.arc(0,0,159,-Math.PI/2,Math.PI/2);g.strokeStyle='#ffba5a';g.lineWidth=3;g.stroke();
+        shape('M159 -16l-10 24h20Z','#ffd377');g.restore();
+      }
+      // This bracket belongs to the apron, outside the turntable.
+      box(-26,252,52,103,'#503119');
+      box(-9,227,18,57,across(-9,18,'#c8bfa2','#ffffef','#c0b796'));
+      box(-21,260,42,55,across(-21,42,'#674622','#c78c46','#372215'));
+      oval(0,281,8,8,'#714525');rule(-6,283,6,279,gilt,2);
+    });
+    for(const side of [-1,1])for(let j=1;j<=5;j++){
+      const x=600+side*(96*j+25);
+      oval(x,611,43,41,'#3b1d19');oval(x,591,40,15,'#8e3526');
+      rule(x-21,582,x+21,582,gilt,2);
+    }
+  }
+  curtain.ending=[
+    {duration:3.65,transition:'dip',line:'椅背始终贴着补丁。椅子和墙都栓在圆台上。',cues:[[.3,'snap']],draw(u,t){
+      const z=2.86-1.86*beat(u,.18,.96);
+      group(600*(1-z),318*(1-z),0,z,()=>revolve(0,0,t));
+    }},
+    {duration:3.65,transition:'cut',line:'粉笔夹在台口。台板一动，头一个白点就往右走。',cues:[[.51,'cloth'],[1.6,'paper']],draw(u,t){
+      revolve(.5*beat(u,.08,1),.25,t);
+    }},
+    {duration:4.3,transition:'cut',line:'红椅跟着向右绕到墙后，头一个白点也到了台后缘。',cues:[[.12,'cloth'],[2.75,'snap']],draw(u,t){
+      revolve(.5+.5*beat(u,0,.76),.5+.5*u,t);
+    }},
+    {duration:3.8,line:'门轴转到了右边。台板恰好转了半圈，白弧留在右半边。',cues:[[.1,'cloth']],draw(u,t){
+      const z=1+.12*beat(u);
+      group(600*(1-z),266*(1-z),0,z,()=>{
+        revolve(1,1,t);
+        glow(668,265,60,'#ffb76f',.7+.18*Math.sin(5*t));
+      });
+      drape(.94*beat(u,0,.49),t);
+    }}
+  ];
+  // Overhead ticket desk. Medallions on the left mark the original owner,
+  // those on the right mark who picked up each seat half.
+  function patron(x,y,b){
+    oval(x,y,33,33,'#271711');
+    oval(x,y,31,31,'#dda45a');
+    oval(x,y,28,28,b?'#993727':'#155b5a');
+    letters(b?'乙':'甲',x,y+1,31,'#fff2bd');
+  }
+  function pairs(open,swap,flip,fit,t){
+    wood();
+    const spike=1-beat(open,.02,.5);
+    if(spike>0){
+      oval(339,312,114,116,'#2a2217');oval(339,312,104,107,'#bf8c45');
+      oval(339,312,97,96,'#4f412c');
+    }
+    for(const i of [1,0]){
+      const dy=(i?1:-1)*129;
+      group(339+69*open,307+dy*(.037+.963*open),(.09-i*.16)*(1-open),.96,()=>{
+        g.shadowColor='#080606bb';g.shadowBlur=16;g.shadowOffsetY=7;
+        g.translate(158,0);stub(true,19,false,i?11:19);
+        oval(-191,-57,4,4,'#51371a');
+      });
+      patron(100+76*open,307+dy*(.4+.6*open),!i);
+    }
+    if(spike>0)group(303,247,0,spike,()=>{
+      oval(0,0,11,12,'#241f18');oval(0,0,8,8,'#e1be7b');
+      glow(0,0,31,'#fffad4',.9);
+    });
+    for(const i of [0,1]){
+      const d=i?1:-1,b=!i;
+      const x=862+d*161*Math.sin(Math.PI*swap)-150*(i?fit:swap);
+      const y=307+129*d*(2*swap-1);
+      group(x,y,i?flip*Math.PI:0,.96,()=>{
+        g.shadowColor='#080606bb';g.shadowBlur=16;g.shadowOffsetY=7;
+        g.translate(-158,0);stub(false,19,!!i,i?11:19);
+      });
+      if(swap<.87){
+        g.save();g.globalAlpha=1-beat(swap,.61,.87);patron(x+208,y,!b);g.restore();
+      }
+    }
+    for(const i of [0,1]){
+      const f=i?fit:swap;
+      if(f>.97)glow(560,307+(i?129:-129),83,'#fff092',.14+.12*Math.sin(6*t));
+    }
+  }
+  ticket.ending=[
+    {duration:3.65,transition:'dip',line:'甲先乙后。乙的日期联在铁签最上面。',cues:[[.55,'paper'],[1.31,'paper']],draw(u,t){
+      pairs(beat(u,.21,.68),0,0,0,t);
+    }},
+    {duration:3.9,transition:'cut',line:'甲捡的那半张，撕口只合乙的存根。他们捡反了。',cues:[[.4,'paper'],[2.47,'snap']],draw(u,t){
+      pairs(1,beat(u,.05,.67),0,0,t);
+    }},
+    {duration:4.1,transition:'cut',line:'乙捡的那张倒着。转半圈，右边的「9」就成了左边的「6」。',cues:[[.46,'paper'],[2.34,'paper'],[3.02,'snap']],draw(u,t){
+      const z=1+.52*Math.sin(Math.PI*beat(u,0,.95));
+      group(716*(1-z),395*(1-z),0,z,()=>pairs(1,1,beat(u,.12,.57),beat(u,.58,.77),t));
+    }},
+    {duration:3.95,line:'我按日期把两张票拼好。甲坐 61 号，乙坐 19 号。',cues:[[.24,'step'],[.74,'step'],[1.16,'cloth']],draw(u,t){
+      F.plate('cinema',1120,440,1030);box(0,0,1200,600,'#07141680');
+      for(const i of [0,1]){
+        const k=beat(u,.05+i*.1,.58+i*.12);
+        const x=328+i*544,y=235+210*(1-k);
+        group(x,y,0,1.32,()=>{g.translate(-600,-250);chair()});
+        group(x,y+53,0,.53,()=>{
+          box(-132,-62,264,124,'#392b20');box(-127,-57,254,114,'#d8b672');
+          letters(i?'19':'61',0,1,89,'#172928','Georgia,serif');
+        });
+        patron(x,y-152,!!i);glow(x,y-98,251,'#ffc170',.22*k);
+      }
+      dust(t,195,10,773,352);
+    }}
+  ];
+
+  const prompts=['红 枫','落 雪'];
+  function note(n,write,lift,rub){
+    wood();
+    group(580,300,-.055,1,()=>{
+      box(-360,-277,720,563,'#172a29');box(-347,-262,694,539,'#a47b44');
+      for(let i=4;i>=0;i--)box(-328+i,-222+4*i,656,458,i?'#ba9e70':'#f1dfb6');
+      box(-328,-256,656,40,fall(-256,40,'#be894e','#6b3322','#4c2b20'));
+      for(let j=0;j<22;j++)oval(-310+30*j,-239,4,5,'#ebc484');
+      function impressions(level){
+        for(let i=0;i<level;i++){
+          const y=i?85:-87;
+          letters(prompts[i],1,y+2,75,'#fff2d2a3','Georgia,"Songti SC",serif');
+          letters(prompts[i],0,y,75,'#cfba90','Georgia,"Songti SC",serif');
+        }
+      }
+      impressions(Math.min(n+1,2));
+      if(n<2){
+        group(-851*lift,-212*lift,-.23*lift,1,()=>{
+          g.shadowColor='#39200c87';g.shadowBlur=lift*39;g.shadowOffsetY=lift*12;
+          box(-328,-219,656,455,fall(-219,454,'#e2c797','#f8e9c8','#eddbb9'));
+          g.shadowColor='transparent';
+          impressions(n);
+          const y=n?85:-87,x=-263+526*write;
+          g.save();g.beginPath();g.rect(-303,-200,x+303,400);g.clip();
+          letters(prompts[n],0,y,75,'#192721','Georgia,"Songti SC",serif');
+          g.restore();
+          if(write<1){
+            group(x,y+20*Math.sin(53*write),.57,1,()=>{
+              box(-12,-394,24,347,across(-12,24,'#161d1c','#466264','#0b1316'));
+              box(-13,-65,26,15,gilt);shape('M-12 -50L0 2L12 -50Z','#cc984e');
+              oval(0,0,3,4,'#0c1314');
+            });
+          }
+        });
+      }else{
+        // A broad, shallow graphite pass glides over the dents. Only the
+        // flat parts darken. Both earlier prompts emerge in the same pass.
+        const reach=-269+538*rub;
+        g.save();g.beginPath();g.rect(-273,-187,reach+273,375);g.clip();
+        for(let i=0;i<197;i++){
+          const x=-266+i*2.7;
+          rule(x,-166+seed(i)*21,x+18,151+seed(i+32)*21,i%3?'#35404372':'#32383891',8+6*seed(i+72));
+        }
+        for(let i=0;i<2;i++)letters(prompts[i],0,i?85:-87,75,'#f4e5be','Georgia,"Songti SC",serif');
+        g.restore();
+        if(rub<1){
+          const s=beat(rub,.85,1);
+          group(reach+140*s,151*Math.cos(17*Math.PI*rub),1.21,1.21,()=>{
+            box(-12,-411,24,375,across(-12,24,'#7b401e','#edb656','#965820'));
+            shape('M-12 -36L0 0L12 -36Z','#d1a16b');
+            shape('M-5 -15L0 1L5 -15Z','#262d2d');
+            box(-13,-386,26,13,gilt);
+          });
+        }
+      }
+      glow(-150,-138,425,'#ffdd86',.12);
+    });
+  }
+  snow.ending=[
+    {duration:3.7,transition:'dip',line:'头一晚，导演写「红枫」。笔尖压得重，连第三张也留下凹痕。',cues:[[.33,'paper'],[2.55,'paper']],draw(u){
+      note(0,beat(u,.03,.53),beat(u,.68,.99),0);
+    }},
+    {duration:3.6,transition:'cut',line:'第二晚，导演写「落雪」。第三张又挨了一遍。',cues:[[.22,'paper'],[2.38,'paper']],draw(u){
+      note(1,beat(u,.025,.49),beat(u,.63,.98),0);
+    }},
+    {duration:4.95,transition:'cut',line:'道具员用铅笔侧锋轻轻扫过。纸面染灰，两道题的笔画都留了白。',cues:[.46,1.03,1.6,2.17,2.74,3.31].map(v=>[v,'paper']),draw(u){
+      note(2,1,1,beat(u,.08,.8));
+    }},
+    {duration:4.35,line:'他把两套都备好。等铃一响，台上只落下了纸雪。',cues:[[.23,'bell'],[.78,'cloth'],[2.1,'paper']],draw(u,t){
+      if(u<.29)snow[2].draw(1,t);
+      else{
+        stage(t,1,false);
+        for(let i=0;i<118;i++){
+          const f=F.clamp((u-.26-seed(i)*.49)*1.69);
+          group(140+924*seed(i+33)+35*Math.sin(14*f+i),-18+493*f**1.3,i+f*7,1,()=>{
+            g.scale(1,.5+.42*Math.cos(11*f+i));box(-8,-6,16,12,i%4?'#f6f0d9':'#ffffff');
+          });
+        }
+      }
+      drape(1-beat(u,.08,.29)+beat(u,.29,.58),t);
     }}
   ];
   return {cinema,curtain,ticket,snow};
@@ -3739,7 +4626,280 @@ function seaFilms(F) {
       });
     });
   }
-  return {
+  // One bay, three kinds of welded foot. The close-up follows a single
+  // corner of the crate as it presses into the undisturbed sand.
+  function foot(shape,x,y,r,fill){
+    if(shape===0)box(x-r,y-r,2*r,2*r,fill);
+    if(shape===1)poly(fill,x,y-r*1.18,x+r*1.1,y+r*.79,x-r*1.1,y+r*.79);
+    if(shape===2)oval(x,y,r,r,fill);
+  }
+  function freight(shape,x,y,size,ropes,sway){
+    at(x,y,size,sway,()=>{
+      const c=['#93633e','#aa5134','#446362'][shape];
+      if(ropes){
+        stroke('#0b1818',7,0,-800,0,-218);
+        stroke('#35251a',7,-97,-134,0,-218,97,-134);
+        stroke('#c89c62',2,-97,-139,0,-223,97,-139);
+        oval(0,-218,13,13,'#d6a558');oval(0,-218,7,7,ink);
+      }
+      for(const side of [-1,1]){
+        box(side*86-10,-42,20,31,v(-42,-11,...iron));
+        foot(shape,side*86,-13,14,'#191a18');
+        foot(shape,side*86,-15,12,'#bc9157');
+      }
+      box(-114,-151,228,125,c);
+      for(let j=0;j<6;j++){
+        const y=-145+19*j;
+        box(-111,y,222,3,'#2e170d67');
+        for(let i=0;i<6;i++){
+          const [a,b,d]=flecks[21*j+i];
+          box(-103+139*a,y+5+9*b,65*d,1.5,'#f7cc8d36');
+        }
+      }
+      for(const side of [-1,1]){
+        const X=side*85;
+        box(X-10,-151,20,126,h(X-10,X+10,...iron));
+        for(const y of [-142,-36])oval(X,y,3.5,3.5,ink);
+      }
+      box(-116,-155,232,13,v(-155,-142,...brass));
+      box(-116,-35,232,10,'#4c3525');
+      box(-112,-141,224,109,v(-141,-32,'#26191500','#140a0978'));
+      foot(shape,0,-86,38,'#ffe2a4');
+      foot(shape,0,-86,31,'#442e25');
+    });
+  }
+  function printGlass(x,y,shape,contact,scale){
+    if(scale<=0)return;
+    at(x,y,scale,0,()=>{
+      oval(0,9,124,124,'#061010ac');oval(0,0,123,123,v(-123,123,...brass));
+      oval(0,0,115,115,'#191c1c');
+      g.beginPath();g.arc(0,0,108,0,tau);g.clip();
+      box(-110,-110,220,220,v(-110,110,'#9b7b50','#dcb885','#795831'));
+      const marks=[[ -25,-14,54 ],[9,1,63],[42,29,42]];
+      for(let i=0;i<=shape;i++){
+        if(i===shape && contact===0)break;
+        const [a,b,r]=marks[i];
+        const p=i===shape?contact:1;
+        g.save();g.globalAlpha=p;
+        foot(i,a,b+4,r+2,'#f5d095');
+        foot(i,a,b,r,'#3a2414');
+        foot(i,a,b+6,r-6,v(b-r,b+r,'#382016','#91683f','#674023'));
+        g.restore();
+      }
+      for(const [a,b,c,d] of flecks)oval(215*a-107,215*b-107,1.2*c+.25,1.5*b+.35,d>.5?'#27170573':'#ffde9e83');
+      glow(-63,-80,97,'#fff4ac',.24);
+    });
+  }
+  function lift(u,t,step){
+    const north=step<2, up=step%2===0;
+    const p=cut(u,.1,.84), s=up?p:1-p;
+    const shape=Math.ceil(step/2), angle=sin(PI*s);
+    coast(t,false,221);
+    at(593,303,.85,0,()=>hull(t,north,0,sin(t*2)*3));
+    box(0,315,1200,285,v(315,600,'#10262b','#40362a','#755436','#201c16'));
+    for(let i=0;i<13;i++)box(0,320+23*i,1200,3,'#0d15199e');
+    for(const x of [239,600,961]){
+      poly('#a18a5b',x-131,421,x+131,421,x+165,537,x-165,537);
+      poly('#745337',x-131,421,x+131,421,x+146,468,x-147,468);
+      for(let j=0;j<98;j++){
+        const [a,b,c]=flecks[j];
+        box(x+(a-.5)*(244+64*b),425+108*b,3*c+1,1.7,'#2f2019a1');
+      }
+      stroke('#ac8d5e',4,x-146,414,x-176,545,x+176,545,x+144,414);
+      if(x!==600){
+        oval(x,487,124,23,'#160d08a5');
+        freight(0,x,488,1.1,false,0);
+      }
+    }
+    oval(600,490,133,22,'rgba(17,9,6,'+(.72-.54*s)+')');
+    const y=488-305*s-98*angle;
+    freight(shape,600+angle*30,y,1.1-.46*s,true,.038*sin(t*4)*angle);
+    if(!up){
+      const impact=cut(u,.78,.86);
+      printGlass(248,374,shape,impact,cut(u,.21,.41));
+      glow(599,483,126,'#fdd382',sin(impact*PI)*.26);
+    }
+    for(const x of [42,1158]){
+      box(x-18,0,36,600,h(x-18,x+18,...iron));
+      stroke('#233834',20,x,175,600,-280);
+      box(x-35,96,70,14,v(96,110,...brass));bulb(x,113,9,t);
+    }
+  }
+  function southAtDawn(u,t){
+    coast(t,true,362);
+    const z=1.74-.62*ease(u);
+    at(643-203*ease(u),501-24*ease(u),z,.012*sin(t*2),()=>{
+      hull(t,false,0,0);
+      freight(1,0,-111,.64,false,0);
+      stroke('#221a14',3,-85,-100,-40,-216,44,-216,83,-100);
+    });
+    bird(140+u*367,104,1.2,t);
+  }
+
+  // Section through one edge of the guided dock. Withdraw the shaft
+  // completely before turning the flat head toward the wall.
+  function edgeBolt(u,t,reverse){
+    const rise=reverse?cut(u,.68,1):cut(u,.05,.89);
+    const level=454-(reverse?287:137)*rise;
+    coast(t,reverse,265);
+    water(t,level+83,reverse);
+    box(0,0,340,600,v(0,600,'#704e31','#96754a','#30271c'));
+    for(let i=0;i<8;i++)box(i*43,0,3,600,'#170f0ba3');
+    box(325,0,29,300,h(325,354,'#686d61','#ffffdc','#b0aa90'));
+    box(325,300,29,300,h(325,354,'#1e373b','#4991a2','#1c5976'));
+    box(924,-12,80,612,h(924,1004,...iron));
+    at(0,level,1,0,()=>{
+      box(728,-46,472,129,v(-46,83,'#b48d55','#765433','#38271c'));
+      for(let j=0;j<20;j++)box(763,6*j-43,438,2,j%2?'#f8c77331':'#150b0538');
+      box(888,-61,152,123,h(888,1040,...brass));
+      const turn=reverse?cut(u,.27,.52):0;
+      const out=reverse?cut(u,.05,.27)-cut(u,.52,.7):0;
+      // The shaft extends 156 px toward the wall. Its head extends only 28.
+      const center=590+70*turn+(395-70*turn)*out;
+      at(center,0,1,PI*turn,()=>{
+        box(-236,-18,396,36,v(-18,18,'#303837','#dec596','#6b5a42','#372617'));
+        for(let i=0;i<14;i++)stroke('#492917',3,-234+i*10,-18,-226+i*10,18);
+        box(150,-35,28,70,h(150,178,...brass));
+        if(!reverse)box(-236,-18,12,36,'#196487');
+      });
+      box(510,-61,221,123,h(510,731,'#50351f','#9c733e','#674428'));
+      for(let i=0;i<3;i++)box(510,-57+i*40,221,3,'#18161480');
+      for(const y of [-35,38])for(const x of [540,704]){
+        oval(x,y,9,9,'#514128');oval(x-1,y-2,8,8,'#ad996d');
+        stroke('#443421',2,x-5,y+2,x+5,y-4);
+      }
+      if(reverse)glow(379,0,68,'#ffe098',.57*cut(u,.64,.75));
+    });
+  }
+  function paintTransfer(u,t,ebb){
+    const p=cut(u,.035,.96);
+    const level=ebb?94+396*p:490-396*p;
+    boards();
+    for(const x of [440,765]){
+      for(let j=0;j<18;j++){
+        const [a,b,c]=flecks[j],X=x-12+24*a;
+        const upper=Math.max(ebb?94:level,94+47*b),lower=Math.min(level,490-34*c);
+        if(upper<300)stroke(v(94,300,'#184f6912','#184f69a5','#184f69ff'),2+c*2.2,X,300,X-1,upper);
+        if(ebb&&lower>300)stroke(v(300,490,'#f6eaccff','#fff4d6cc','#fff4d624'),1.7+b*2.3,X,300,X+1,lower);
+      }
+    }
+    // The tide is behind the moving timber. The metal collars never leave the posts.
+    g.save();g.globalAlpha=.31;water(t,level+83,ebb);g.restore();
+    for(const x of [124,1076]){
+      box(x-26,-6,52,617,h(x-26,x+26,...iron));
+      box(x-33,18,66,22,h(x-33,x+33,...brass));
+    }
+    at(0,level,1,0,()=>{
+      for(const x of [124,1076]){
+        box(x-49,-35,98,91,h(x-49,x+49,...brass));
+        for(const y of [-35,46])box(x-55,y,110,11,h(x-55,x+55,...iron));
+      }
+      box(120,22,960,55,v(22,77,'#d1a069','#66472a','#342920'));
+      box(120,31,960,4,'#482615');
+      for(let i=0;i<15;i++)oval(158+63*i,48,5,5,'#231d19');
+      for(const x of [440,765]){
+        box(x-14,-7,28,49,h(x-14,x+14,...iron));
+        oval(x,0,24,24,'#362c22');oval(x,0,21,21,v(-21,21,...brass));
+        oval(x,0,14,14,ebb?'#ece5c4':'#235674');
+        oval(x-6,-4,4,4,'#ffffff65');
+      }
+    });
+    box(0,0,1200,600,h(0,1200,'#09222791','#33291b00','#0a222866'));
+  }
+
+  // Looking north from the breakwater. The sight lines cross at exactly
+  // the same distance from either lookout, shoreward of all three moorings.
+  const buoyTones=[
+    ['#ffbe79','#e55027','#b93115','#551413'],
+    ['#aff8ff','#138cda','#1058ac','#042849'],
+    ['#fff89c','#ffce27','#ea8c0a','#854816']
+  ];
+  const west=160,east=1040,land=491,anchors=189;
+  const crossY=land-(land-anchors)*(east-600)/(east-320);
+  function ray(x,y,X,Y,extent){
+    const xx=x+(X-x)*extent,yy=y+(Y-y)*extent;
+    stroke('#ffda7b52',13,x,y,xx,yy);
+    stroke('#ffdb78',3.5,x,y,xx,yy);
+    bulb(xx,yy,5);
+  }
+  function seaMap(u,t,step){
+    water(t,0,true);
+    box(0,0,1200,600,v(0,600,'#02192362','#10222066','#02192180'));
+    for(let j=0;j<16;j++)box(j*80,0,1,600,'#f0e2b922');
+    for(let j=0;j<8;j++)box(0,j*80+29,1200,1,'#f0e2b922');
+    box(0,land,1200,115,v(land,606,'#958163','#362d25','#241d18'));
+    for(let j=0;j<24;j++)box(52*j,land,3,109,'#140f0b7a');
+    box(0,land,1200,7,'#ddaf6a');
+    for(const x of [west,east]){
+      box(x-62,land,124,104,h(x-62,x+62,...iron));
+      box(x-22,land-8,44,16,'#ffd677');
+      g.textAlign='center';g.font='bold 39px serif';g.fillStyle='#ffe7b1';g.fillText(x===west?'西哨':'东哨',x,land+65);
+    }
+    g.save();g.setLineDash([12,10]);stroke('#f8f2daaa',2,0,anchors,1200,anchors);g.restore();
+    for(const x of [320,600,880])ring(x,anchors,34,'#fcf7d4a1',2);
+    let blueY=anchors;
+    if(step===0){
+      for(let j=0;j<3;j++){
+        const x=320+280*j;
+        const z=cut(u,j*.18,j*.18+.56);
+        stroke('#fce4aeab',2,x,land,x,land-z*(land-anchors));
+        bulb(x,land-z*(land-anchors),4,t);
+      }
+    }else if(step===1 || step===2){
+      // The two mutually exclusive positions are shown as dotted rings.
+      const first=step===1, origin=first?east:west, fixed=first?600:880;
+      const limit=first?1.35:.45;
+      const X=origin+(fixed-origin)*limit,Y=land+(anchors-land)*limit;
+      const drawGhost=(x,y)=>{
+        g.save();g.setLineDash([8,5]);ring(x,y,32,'#ff7855',5);g.restore();
+        oval(x,y,21,21,'#ff642c68');
+      };
+      if(!first)drawGhost(446,83.3);
+      ray(origin,land,origin+(fixed-origin)*(first?1.35:1),land+(anchors-land)*(first?1.35:1),cut(u,0,.69));
+      g.save();g.globalAlpha=cut(u,.46,.8);drawGhost(X,Y);g.restore();
+      if(!first){
+        for(const [a,b] of [[446,83.3],[484,355.1]]){
+          const p=cut(u,.78,.92);
+          stroke('#ffa383',6,a-20*p,b-20*p,a+20*p,b+20*p);
+          stroke('#ffa383',6,a-20*p,b+20*p,a+20*p,b-20*p);
+        }
+      }
+    }else{
+      const drift=cut(u,.08,.74);
+      blueY=anchors+(crossY-anchors)*drift;
+      ray(east,land,320,anchors,cut(u,.18,.81));ray(west,land,880,anchors,cut(u,.26,.89));
+      for(let i=0;i<9;i++)oval(600+cos(i*2+t)*4,anchors+drift*(crossY-anchors)*i/10,3,3,'#aeeaff99');
+      ring(600,crossY,40+8*sin(5*t),'rgba(255,216,118,'+cut(u,.76,.9)+')',3);
+    }
+    for(const [i,x,y] of [[0,320,anchors],[1,600,blueY],[2,880,anchors]]){
+      if(i===0 && (step===1 || step===2))continue;
+      const tone=buoyTones[i];
+      oval(x+6,y+10,31,31,'#07222d80');ring(x,y,29+sin(t*3+i)*2,'#d4fff791',2);
+      const fill=g.createRadialGradient(x-8,y-10,2,x,y,26);
+      tone.forEach((c,k)=>fill.addColorStop(k/3,c));oval(x,y,26,26,fill);
+    }
+  }
+  function bothLookouts(u,t){
+    for(const side of [-1,1]){
+      g.save();
+      const x=side<0?300:900;
+      g.beginPath();g.rect(x-300,0,600,600);g.clip();
+      g.translate(x-600,0);coast(t,true,234);
+      const target=600-110*side;
+      buoy(490,283,buoyTones[0],t);
+      buoy(710,283,buoyTones[2],t);
+      const p=cut(u,side>0?.025:.19,side>0?.64:.8);
+      const xx=600+(target-600)*p;
+      at(xx,283,1+.57*p,0,()=>buoy(0,0,buoyTones[1],t));
+      g.beginPath();g.rect(291,-3,618,607);g.arc(600,300,251,0,tau);g.fillStyle='#071a1f';g.fill('evenodd');
+      ring(600,300,258,v(48,552,...brass),16);
+      ring(600,300,273,'#996b3f',2);
+      box(548,74,104,47,'#06171cbe');
+      g.fillStyle='#ffe9b4';g.font='bold 32px serif';g.textAlign='center';g.fillText(side<0?'西哨':'东哨',600,109);
+      g.restore();
+    }
+  }
+  const films={
     wharf:[
       {duration:3.1,line:'夜里，北轮先离了港。',cues:[[.22,'horn']],draw(u,t){
         coast(t,false);hull(t,true,385+1240*u*u,413+sin(t*1.9)*4);pier(t);
@@ -3763,6 +4923,27 @@ function seaFilms(F) {
       {duration:3.6,line:'「先去找蓝的。」我把海图递给船长。',cues:[[.31,'paper']],draw:chart}
     ]
   };
+  films.wharf.ending=[
+    {duration:3.65,transition:'dip',line:'三格原本全满。北轮先吊走中格的方脚箱。',draw:(u,t)=>lift(u,t,0),cues:[[.22,'snap'],[.39,'wind']]},
+    {duration:3.8,transition:'cut',line:'只有中格能落箱。北轮的三角脚压进了方印。',draw:(u,t)=>lift(u,t,1),cues:[[3.15,'step']]},
+    {duration:3.55,transition:'dip',line:'南轮靠岸，又把这只三角脚箱吊上了船。',draw:(u,t)=>lift(u,t,2),cues:[[.15,'horn'],[.37,'snap']]},
+    {duration:3.6,transition:'cut',line:'南轮卸下的圆脚箱，正好压在三角印上。',draw:(u,t)=>lift(u,t,3),cues:[[2.97,'step']]},
+    {duration:3.3,line:'天亮了。北轮要拍的箱子，已经随南轮出海。',draw:southAtDawn,cues:[[.31,'horn']]}
+  ];
+  films.boathouse.ending=[
+    {duration:3.7,transition:'dip',line:'浮台边伸出两截螺杆，尖端抵着没干的蓝漆。',draw:(u,t)=>edgeBolt(u,t,false),cues:[[.3,'wind']]},
+    {duration:4.15,line:'涨潮了。浮台沿桩上升，螺杆把蓝漆蹭上白墙。',draw:(u,t)=>paintTransfer(u,t,false),cues:[[.52,'drip'],[2.06,'cloth']]},
+    {duration:4.05,transition:'cut',line:'退潮时，两根竖桩又引着它原路带下白漆。',draw:(u,t)=>paintTransfer(u,t,true),cues:[[.34,'wind'],[2.13,'cloth']]},
+    {duration:4.65,line:'把扁头转向墙。下一潮涨起来，漆面就碰不着了。',draw:(u,t)=>edgeBolt(u,t,true),cues:[[.34,'snap'],[3.25,'snap'],[4.01,'drip']]}
+  ];
+  films.quay.ending=[
+    {duration:3.4,transition:'dip',line:'三处锚位离堤一样远，夜里只有一只浮标走锚。',draw:(u,t)=>seaMap(u,t,0),cues:[[.31,'wind']]},
+    {duration:4.1,transition:'cut',line:'假如红标走锚，要躲过东哨，它得漂到锚位线外。',draw:(u,t)=>seaMap(u,t,1)},
+    {duration:4.6,transition:'cut',line:'可要挡住西哨眼里的黄标，它又得在线内。黄标也一样。',draw:(u,t)=>seaMap(u,t,2),cues:[[3.66,'snap']]},
+    {duration:4.2,transition:'cut',line:'只有蓝标能同时挡住它们。沿两哨的视线找交点。',draw:(u,t)=>seaMap(u,t,3),cues:[[.34,'drip'],[3.47,'bell']]},
+    {duration:3.35,line:'蓝标漂近了岸。东哨看不见红，西哨看不见黄。',draw:bothLookouts,cues:[[1.51,'horn']]}
+  ];
+  return films;
 }
 
 // The camera stays near the two end stations. The middle of the passage
@@ -3983,12 +5164,161 @@ function bellFilms(F){
     });
     glow(x+50,y,185,'#ffd081',.24*lift);
   }
-  return {bell:[
+  // In the cutaway the cable pulse and the air wave start together. Both
+  // versions use the same travel time for a full-length journey through air.
+  function section(u,t,closed){
+    box(0,0,1200,600,col(0,600,'#041116','#31595b','#1e3334','#07181a'));
+    for(let j=0;j<19;j++){
+      box(70*j,30,68,520,row(70*j,70*j+68,'#09191d','#122c31','#0b2127'));
+      for(let k=0;k<9;k++)box(70*j+5,66*k,5,5,'#455450');
+    }
+    box(10,137,1180,306,col(137,440,'#071318','#253f43','#193435','#071716'));
+    for(let j=0;j<10;j++){
+      const x=52+121*j;
+      box(x,137,13,298,row(x,x+13,'#07191b','#557071','#061116'));
+      box(x-6,422,25,22,dark);
+      box(x-10,131,33,26,'#142628');
+      if(j%2)continue;
+      layer(x+62,161,0,.8,()=>{
+        box(-2,-24,4,45,brass);
+        path('M-21 33L-10 9H10L21 33Z','#10191a',brass,2);
+        lamp(0,33,10,.88);
+        path('M-11 34L-96 334H96L11 34Z',col(36,320,'#fbb76259','#ffc36f11'));
+      });
+    }
+    for(const y of [127,441])box(0,y,1200,9,col(y,y+9,'#3e5653','#081516','#66583d'));
+    path('M160 215V65H1040V215',null,'#071518',20);
+    path('M160 215V65H1040V215',null,'#66b8b685',5);
+    for(const x of [160,1040]){
+      box(x-36,192,72,98,row(x-36,x+36,'#070d10','#2a4345','#0c191b'));
+      for(let i=0;i<5;i++)box(x-24,217+7*i,48,3,'#051215');
+      oval(x,268,7,7,'#2f8174');
+      box(x-82,455,164,67,dark);box(x-82,455,164,3,brass);
+      c.font='600 31px Georgia,"Songti SC",serif';c.textAlign='center';c.fillStyle=cream;
+      c.fillText(x===160?'西端':'东端',x,500);
+    }
+    const since=t-.65, travel=2.4;
+    const p=clamp(since/travel);
+    const through=closed && p>.5?1-p:p;
+    const bellSwing=since>0?.15*Math.exp(-since*2)*Math.sin(since*11):0;
+    layer(138,311,bellSwing,.7,()=>{
+      oval(0,2,10,14,null,brass,7);
+      path('M-74 117Q-52 98 -46 55Q-43 10 0 10Q43 10 46 55Q52 98 74 117Z',bronze(-68,68),dark,4);
+      oval(0,119,74,12,'#40261d',brass,5);
+      oval(0,127,16,15,brass);
+    });
+    if(closed){
+      box(580,136,40,304,row(580,620,'#f4d396','#a18e6e','#473d38','#a38863'));
+      for(let y=147;y<425;y+=35)oval(590,y,4,4,'#57422d');
+      glow(580,328,163,'#ffc366',.7*Math.exp(-Math.abs(since-1.2)*5));
+    }else{
+      box(580,112,40,32,bronze(580,620));
+      box(580,432,40,13,brass);
+    }
+    // A cyan pulse travels along the intercom line, first at impact, then
+    // again only if the echo returns to the microphone.
+    function wire(clock){
+      if(clock<0||clock>.93)return;
+      const k=clamp(clock/.08);
+      const x=160+880*clamp((k-.14)/.72),y=65+146*Math.max(0,1-Math.min(k,1-k)/.14);
+      path('M160 214V65H1040V214',null,'#a2fcf3a3',4);
+      glow(x,y,77,'#6efff2',1);oval(x,y,6,6,'#defef9');
+      if(k>=1)glow(1040,240,122,'#6efff2',(1-clock)*1.2);
+    }
+    wire(since);
+    if(closed)wire(since-travel);
+    if(since>=0){
+      const a=160+880*through;
+      const echo=closed && p>.5;
+      const startY=closed?302:327;
+      const y=closed?startY+52*seq(p,.47,.54):startY;
+      path('M160 '+startY+'H'+(echo?600:a)+(echo?'V354H'+a:''),null,'#f6c679b3',4);
+      layer(a,y,echo?Math.PI:0,1,()=>{
+        for(let j=0;j<4;j++){
+          const X=-14*j;
+          path('M'+X+' -46q27 46 0 92',null,'#ffe1a2',4-j*.6);
+        }
+        glow(0,0,74,'#ffb647',.78);
+      });
+      if(p===1)glow(closed?160:1040,315,102,'#ffc66d',.73);
+    }
+  }
+  function steelDoor(u,t,opening){
+    const k=opening?seq(u,.23,.9):0;
+    hall(t,.29+.29*k);
+    for(let side of [-1,1])layer(600+side*514*k,0,0,1,()=>{
+      c.scale(side,1);
+      box(0,-30,637,662,row(0,637,'#0e1d1d','#455856','#1c3338','#394c4a','#0a2224'));
+      for(let j=0;j<7;j++){
+        const x=91*j+24;
+        box(x,0,7,600,'#152626');
+        box(x+5,0,2,600,'#859189');
+      }
+      for(const y of [78,449]){
+        box(0,y,627,49,col(y,y+49,'#78918e','#1b3236','#263a37','#081514'));
+        for(let z=30;z<633;z+=59){
+          oval(z,y+26,7,7,'#061718');oval(z-1,y+23,5,5,'#8d9282');
+        }
+      }
+      box(1,0,14,600,bronze(1,15));
+      box(48,239,195,119,col(239,358,'#0c191d','#644535','#1c2020'),dark);
+      box(70,260,159,65,'#172324');
+      for(let j=0;j<7;j++)box(69+j*23,263,12,60,'#bb844a');
+      for(let j=0;j<45;j++)box((j*379)%600,(j*47)%600,1+j%4,24+j%9,'#d7e3d515');
+    });
+    const pull=opening?seq(u,.06,.22):0;
+    layer(600-240*pull-514*k,291,0,1,()=>{
+      box(-286,-31,432,71,'#080d0f');
+      box(-286,-34,432,62,col(-34,28,'#372a20','#be8847','#f8d899','#a27047','#342419'));
+      box(-138,-24,48,163,bronze(-138,-90));
+      oval(-114,132,34,18,'#6f4d2c','#c59651',4);
+    });
+    glow(600,278,463,'#e3b05c',.18-.1*k);
+    glow(600,320,260,'#9ceadd',.21*k);
+  }
+  function signOff(u,t){
+    box(0,0,1200,600,col(0,600,'#463021','#a46e39','#281816'));
+    for(let j=0;j<80;j++)box(0,j*8,1200,2,'#211b1936');
+    layer(530,313,-.09,1,()=>{
+      box(-388,-322,772,654,'#311d15');
+      box(-377,-313,744,638,col(-292,301,'#e4bc7c','#fceac3','#d6b170'));
+      for(let y=-166;y<309;y+=95)box(-322,y,623,2,'#976633');
+      box(-137,-166,2,475,'#885629');
+      c.font='bold 45px Georgia,"Songti SC",serif';c.textAlign='center';c.fillStyle='#4b3726';c.fillText('交 班 簿',0,-211);
+      for(let j=0;j<3;j++){
+        const y=-134+j*95;
+        c.font='27px Georgia,serif';c.fillText('0'+(j+1),-229,y+26);
+        path('M-86 '+(y+21)+'q37 -53 59 -9l13 -14q33 28 121 3',null,'#201b18',5);
+      }
+      const k=seq(t,1.88,3.27);
+      function point(p){return [-81+264*p+13*Math.sin(31*p),173-22*p+23*Math.cos(23*p)-6*Math.sin(44*p)]}
+      const mark=new Path2D();mark.moveTo(...point(0));
+      for(let i=1;i<=173;i++)mark.lineTo(...point(k*i/173));
+      draw(mark,null,'#182930',5);
+      const [x,y]=point(k),lift=1-seq(t,1.4,1.87)+seq(t,3.34,4);
+      layer(x+162*lift,y-168*lift,.71-.09*k,1,()=>{
+        box(-15,-602,30,545,bronze(-15,15));
+        path('M-16 -64L0 0L16 -64Z','#221b14',brass,3);
+        for(let i=0;i<5;i++)box(-17,-79-11*i,34,4,dark);
+      });
+    });
+    glow(387,138,502,'#ffbc65',.22);
+  }
+  const bell=[
     {duration:3.0,line:'每晚开工前，货廊两头先接通内线。',draw:corridor,cues:[[.54,'snap'],[1.34,'step'],[1.93,'step']]},
     {duration:3.7,line:'西头只敲了一下。我听到两声，间隔也对。',draw:strike,cues:[[1.08,'bell'],[2.28,'bell']]},
     {duration:3.65,line:'我搁下笔，把听筒裹进棉衣。「再敲一次。」',draw:fold,cues:[[.8,'snap'],[1.12,'cloth'],[2.06,'cloth']]},
     {duration:3.6,line:'一声也没有。我取下腰间的钥匙。',draw:keys,cues:[[1.72,'snap'],[3.05,'step']]}
-  ]};
+  ];
+  bell.ending=[
+    {duration:4.15,line:'平时，内线先送来一声。沿货廊传来的钟声随后才到。',draw:(u,t)=>section(u,t,false),cues:[[.73,'bell'],[3.13,'bell']]},
+    {duration:2.95,line:'昨晚，正中那道隔音钢门还锁着。',draw:(u,t)=>steelDoor(u,t,false),cues:[[.98,'snap']]},
+    {duration:4.6,line:'钟声走了半程又折回西端。来回正好是一条廊的长度。',draw:(u,t)=>section(u,t,true),cues:[[.73,'bell'],[3.13,'bell']]},
+    {duration:3.95,line:'两声都从听筒传来。捂住听筒，东端就静了。',draw:fold,cues:[[.83,'snap'],[2.09,'cloth']]},
+    {duration:3.65,line:'我打开钢门，叫西端再敲一次。',draw:(u,t)=>steelDoor(u,t,true),cues:[[.46,'snap'],[.92,'train']]},
+    {duration:4.3,line:'第二声终于从廊里传来了。我在交班簿上签了字。',draw:signOff,cues:[[.08,'bell'],[1.28,'bell'],[1.91,'paper'],[2.70,'paper']]}
+  ];
+  return {bell};
 }
 
 // A shot is a function of local time. Seeking, replay and dissolves render the
@@ -4042,11 +5372,25 @@ function makeReels(canvas){
   }
   const F={ctx,clamp,ease,plate,glow,rain};
   const films={...harborFilms(F),...bellFilms(F),...stationFilms(F),...seaFilms(F),...theatreFilms(F)};
-  for(const shots of Object.values(films)){
+  // Give the short and full cuts independent timelines. An unsolved case
+  // cannot seek past the last frame of its opening, even at a dissolve.
+  const stories={};
+  function timeShots(shots){
     let start=0;
     for(const s of shots){s.start=start;start+=s.duration}
     shots.total=start;
     shots.sounds=shots.flatMap(s=>(s.cues||[]).map(([at,key])=>[s.start+at,key]));
+  }
+  for(const [id,shots] of Object.entries(films)){
+    const ending=shots.ending;
+    delete shots.ending;
+    timeShots(shots);
+    if(!ending?.length)continue;
+    const full=shots.concat(ending).map(s=>({...s}));
+    full[shots.length].transition='dip';
+    timeShots(full);
+    full.reveal=shots.total;
+    stories[id]=full;
   }
   const shade=ctx.createRadialGradient(600,282,143,600,282,714);
   shade.addColorStop(0,'#00121400');shade.addColorStop(.63,'#000d1121');shade.addColorStop(1,'#000b0ddd');
@@ -4101,24 +5445,31 @@ function makeReels(canvas){
     ctx.restore();
     return s.line;
   }
-  return {films,render,load};
+  return {films,stories,render,load};
 }
 
 const filmPlayer=(()=>{
   const el=id=>document.getElementById(id);
   const dialog=el('film'), canvas=el('filmCanvas'), watch=el('watchFilm'), seek=el('filmSeek');
   const toggle=el('filmToggle'),caption=el('filmCaption'),speaker=el('filmSound');
+  const ending=el('filmEnding');
   const seenKey='turtle-mist-shorts-v1'+(EN?'-en':'');
   let seen={};
   try{seen=JSON.parse(localStorage.getItem(seenKey))||{}}catch{}
   let reels,shots,current,serial=0,last=0,position=0,frame=0,paused=false;
-  const seconds=n=>'0:'+String(Math.floor(n)).padStart(2,'0');
-  function bind(c,index) {
+  let allowed=()=>false, ready=false;
+  const seconds=n=>Math.floor(n/60)+':'+String(Math.floor(n)%60).padStart(2,'0');
+  function label(){
+    watch.querySelector('span').textContent=allowed()?tr('完整故事','Full story'):
+      seen[current.id]?tr('重播短片','Replay'):tr('播放短片','Play film');
+  }
+  function bind(c,index,solved) {
     current=c;
+    allowed=solved;
     el('filmTitle').textContent=c.title;
     el('filmIndex').textContent=tr('档案 ','Case ')+String(index+1).padStart(2,'0');
-    watch.querySelector('span').textContent=seen[c.id]?tr('重播短片','Replay'):tr('播放短片','Play film');
-    return Boolean(atmosphere.auto && !seen[c.id]);
+    label();
+    return Boolean(atmosphere.auto && !seen[c.id] && !allowed());
   }
   function paint(time,withSounds=false){
     const at=Math.min(time,shots.total),line=reels.render(shots,at);
@@ -4128,6 +5479,11 @@ const filmPlayer=(()=>{
       }
     }
     position=at;
+    if(shots.reveal){
+      const inEnding=position>=shots.reveal;
+      const label=inEnding?tr('重看揭秘','Replay ending'):tr('直达揭秘','Skip to ending');
+      if(ending.textContent!==label)ending.textContent=label;
+    }
     if(caption.textContent!==line){
       caption.textContent=line;
       caption.classList.toggle('speech',/^[「“]/.test(line));
@@ -4143,10 +5499,15 @@ const filmPlayer=(()=>{
   }
   function close(){
     serial++;
+    ready=false;
     stop();
     if(!dialog.open)return;
     dialog.close();
-    watch.querySelector('span').textContent=tr('重播短片','Replay');
+    label();
+    if(el('dialog').open){
+      el('watchStory')?.focus({preventScroll:true});
+      return;
+    }
     watch.focus({preventScroll:true});
     if(atmosphere.motion){
       const story=el('story');
@@ -4166,6 +5527,7 @@ const filmPlayer=(()=>{
     frame=requestAnimationFrame(frameAt);
   }
   function play(value){
+    if(!ready)return;
     stop();paused=!value;
     toggle.querySelector('use').setAttribute('href',paused?'#filmPlay':'#filmPause');
     toggle.title=paused?tr('继续播放','Resume'):tr('暂停','Pause');
@@ -4176,13 +5538,24 @@ const filmPlayer=(()=>{
     speaker.setAttribute('aria-pressed',String(atmosphere.playing));
     speaker.querySelector('span').textContent=atmosphere.playing?tr('关闭音乐','Mute'):tr('开启音乐','Sound on');
   }
-  async function open(){
+  async function open(full=false){
+    if(full&&!allowed())return;
     const n=++serial,c=current;
     try{
       reels??=makeReels(canvas);
-      shots=reels.films[c.id];
+      shots=(full?reels.stories:reels.films)[c.id];
       if(!shots?.length)return;
+      ready=false;
+      // Do not leave the previous case's last image on screen while decoding.
+      canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+      caption.textContent='';
+      seek.value=0;
       seek.max=shots.total;
+      seek.style.setProperty('--elapsed','0%');
+      el('filmTime').textContent=seconds(0)+' / '+seconds(Math.ceil(shots.total));
+      el('filmSkip').querySelector('span').textContent=full?tr('返回','Back'):tr('跳过短片','Skip');
+      ending.hidden=!full;
+      dialog.classList.toggle('fullStory',full);
       // The same embedded WebP supplies both the cover and its close-ups.
       const loading=reels.load(c.scene);
       if(!dialog.open)dialog.showModal();
@@ -4190,6 +5563,7 @@ const filmPlayer=(()=>{
       el('filmSkip').focus({preventScroll:true});
       await loading;
       if(n!==serial || !dialog.open)return;
+      ready=true;
       seen[c.id]=true;
       try{localStorage.setItem(seenKey,JSON.stringify(seen))}catch{}
       paint(0);
@@ -4199,14 +5573,20 @@ const filmPlayer=(()=>{
       console.warn(tr('无法播放开场短片','Could not play the film'),error);
     }
   }
-  watch.onclick=open;
+  watch.onclick=()=>open(allowed());
   el('filmSkip').onclick=close;
   canvas.onclick=toggle.onclick=()=>play(paused);
-  el('filmRewind').onclick=()=>{paint(0);play(true)};
-  seek.oninput=()=>{window.nightSound.silenceFilm();last=0;paint(Number(seek.value))};
+  el('filmRewind').onclick=()=>{if(ready){paint(0);play(true)}};
+  ending.onclick=()=>{
+    if(!ready||!shots.reveal||!allowed())return;
+    paint(shots.reveal);
+    play(true);
+  };
+  seek.oninput=()=>{if(!ready)return;window.nightSound.silenceFilm();last=0;paint(Number(seek.value))};
   speaker.onclick=()=>{atmosphere.toggle();soundButton()};
   dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
   dialog.addEventListener('keydown',e=>{
+    if(!ready)return;
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       e.preventDefault();e.stopPropagation();
       paint(Math.max(0,Math.min(shots.total-.1,position+(e.key==='ArrowRight'?2:-2))));
@@ -4219,7 +5599,7 @@ const filmPlayer=(()=>{
     if(document.hidden)stop();
     else if(!paused)play(true);
   });
-  return {bind,open,get active(){return dialog.open}};
+  return {bind,open,label};
 })();
 
 (() => {
@@ -4295,7 +5675,7 @@ const filmPlayer=(()=>{
     input.placeholder=innerWidth<500?tr('自己问一个是非问题…','Ask a yes-or-no question…'):tr('也可以自己输入一个是非问题…','Or type your own yes-or-no question…');
     hideClarify();
     renderQuestions();
-    const playFilm=filmPlayer.bind(c,index) && !preview;
+    const playFilm=filmPlayer.bind(c,index,()=>passed(index)) && !preview;
     atmosphere.enter(c.scene,playFilm);
     // Keep the chosen case on refresh and when changing language. The plain
     // game URL always starts with the case picker, even for returning players.
@@ -4559,6 +5939,7 @@ const filmPlayer=(()=>{
         return;
       }
       state.passed=true;
+      filmPlayer.label();
       atmosphere.cue('success');
       save();
       renderProgress();
@@ -4570,6 +5951,8 @@ const filmPlayer=(()=>{
     if(!passed(current)) return;
     const c=stories[current],all=solvedCount()===stories.length;
     open(c.title+tr(' · 汤底',' · Solution'),'<div class="success">'+icon('check')+(all?tr('恭喜，全部 '+stories.length+' 题已解开！','You solved all '+stories.length+' cases!'):tr('3 个细节全部答对，已解开本题。','All three details correct. Case solved.'))+'</div>'+
+      '<button id="watchStory" class="cover-'+c.id+'" aria-haspopup="dialog">'+
+      icon('filmPlay')+'<span>'+tr('观看完整故事','Watch the full story')+'</span></button>'+
       '<p>'+c.truth+'</p><details><summary>'+tr('回看我的答案','Review my answers')+'</summary>'+c.quiz.map(q=>'<p>'+q.q+'<br><b>'+q.options[q.correct]+'</b></p>').join('')+'</details>'+
       '<div class="dialogFoot"><button class="back">'+tr('回看题目','Back to case')+'</button>'+
       '<button class="primary review">'+tr('自由选题','Choose a case')+icon('library')+'</button></div>','solution');
@@ -4578,6 +5961,7 @@ const filmPlayer=(()=>{
   dialog.addEventListener('click',event=>{
     const target=event.target.closest('button');
     if(target?.hasAttribute('data-index')) show(Number(target.dataset.index));
+    else if(target?.id==='watchStory' && passed(current)) filmPlayer.open(true);
     else if(target?.matches('.toQuiz')) startQuiz();
     else if(target?.matches('.review')) chooseCase();
     else if(target?.matches('.close,.back')) dialog.close();
